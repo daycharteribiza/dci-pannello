@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Gestionale DCI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F4F6F8;--ink:#16212B;--mut:#4A5966;--mut2:#6B7A87;--line:#E3E8ED;--in:#C9D3DC;--pri:#0B4F7A;--pri2:#073652;--side:#0F2537;--red:#C2410C;--redbg:#FFF4ED;--ora:#D98A2B;--orabg:#FFF8EE;--ok:#1E7A4C;--okbg:#E7F5EC}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+a{color:var(--pri);text-decoration:none;cursor:pointer}a:hover{color:var(--pri2)}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{height:44px;padding:0 14px;border:1px solid var(--in);background:#fff;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.sm{height:34px;padding:0 10px;font-size:13px}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}.btn.pri:hover{background:var(--pri2)}
+.btn.out{border-color:var(--pri);color:var(--pri);font-weight:600}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn.dan{color:var(--red)}
+.btn:disabled{background:#9DB3C4;border-color:#9DB3C4;color:#fff;cursor:not-allowed}
+.btn.ghost:disabled{background:#fff;border-color:var(--line);color:#A3AFBA}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--mut)}
+.f input,.f select,.f textarea{height:42px;border:1px solid var(--in);border-radius:8px;padding:0 12px;font-size:14px;font-weight:400;color:var(--ink);background:#fff;width:100%}
+.f textarea{height:auto;min-height:72px;padding:10px 12px;resize:vertical}
+.f.miss input,.f.miss select,.f.miss textarea{border-color:var(--red);background:var(--redbg)}
+.f.warn input,.f.warn select,.f.warn textarea{border-color:var(--ora);background:var(--orabg)}
+.f .sub{font-weight:400;color:var(--mut2);font-size:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 14px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.full{grid-column:1/-1}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 22px 24px}
+.card.red{border:2px solid var(--red)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.ch h2{margin:0;font-size:18px;font-weight:600}.ch .note{font-size:12px;color:var(--mut)}
+h3{font-size:17px;margin:22px 0 12px;font-weight:600}
+.t{width:100%;border-collapse:collapse}.t th,.t td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;font-size:14px;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:var(--mut);background:#F8FAFB}.t tbody tr:last-child td{border-bottom:none}.t .r{text-align:right}
+.ck{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}.ck input{width:20px;height:20px;margin:0}
+.ckrow{display:flex;gap:24px;flex-wrap:wrap;margin:10px 0 14px}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#EEF1F4;color:#3B4A57;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.arch{background:#E9ECEF;color:#6B7A87}.pill.warn{background:#FDF1E1;color:#9A5A0B}
+.small{font-size:12px;color:var(--mut)}.mut{color:var(--mut)}
+/* layout */
+.shell{display:flex;min-height:100vh}
+.side{width:220px;flex:0 0 220px;background:var(--side);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh}
+.side .brand{font-size:18px;font-weight:700}.side .brand2{font-size:12px;color:#9FB2C3;margin:4px 0 22px}
+.side .it{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;color:#D5E1EB;cursor:pointer;margin-bottom:4px;font-size:14px}
+.side .it.on{background:#1C3B55;color:#fff;font-weight:600}
+.side .ph{font-size:11px;letter-spacing:.06em;color:#7F95A8;margin:22px 10px 10px;text-transform:uppercase}
+.side .fut{display:flex;justify-content:space-between;padding:9px 10px;color:#8FA3B5;font-size:14px}.side .fut span{font-size:11px}
+.side .who{position:absolute;bottom:18px;left:16px;right:16px;font-size:12px;color:#9FB2C3}.side .who a{color:#D5E1EB;display:block;margin-top:6px}
+main{flex:1;padding:28px 32px 60px;max-width:1440px}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head h1{margin:0;font-size:30px;font-weight:700}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:3}
+.tabs a{padding:12px 14px;color:var(--mut);font-size:14px;border-bottom:2px solid transparent}.tabs a.on{color:var(--pri);border-color:var(--pri);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.colm{display:flex;flex-direction:column;gap:20px}.colr{display:flex;flex-direction:column;gap:16px;position:sticky;top:60px}
+.colr .card{padding:18px}.colr h2{font-size:16px;margin:0 0 12px;font-weight:600}
+.lab{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:6px 0 8px}
+.blk{background:var(--redbg);border-radius:8px;padding:10px 12px;margin-bottom:8px}.blk b{display:block;font-size:13px}.blk span{font-size:13px;color:var(--mut)}
+.av{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}.av b{display:block;font-size:13px}.av span{font-size:13px;color:var(--mut)}
+.x{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:var(--mut)}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:14px}
+.lt th{text-transform:uppercase;font-size:11px;letter-spacing:.04em}.lt tbody tr{cursor:pointer}.lt tbody tr:hover{background:#F6F9FC}
+.oc{color:#B45309;font-size:12px}
+.fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fo{position:relative;border-radius:8px;overflow:hidden;background:#EEF1F4;aspect-ratio:4/3;cursor:grab}
+.fo img{width:100%;height:100%;object-fit:cover;display:block}
+.fo.cov{outline:3px solid var(--ora);outline-offset:-3px}
+.fo .st{position:absolute;top:6px;left:6px;border:none;border-radius:6px;background:rgba(255,255,255,.92);width:30px;height:30px;cursor:pointer;font-size:15px;color:#9AA6B1}.fo.cov .st{color:#D97706}
+.fo .rm{position:absolute;top:6px;right:6px;border:none;border-radius:6px;background:rgba(255,255,255,.92);width:30px;height:30px;cursor:pointer;color:var(--red)}
+.fo .cat{position:absolute;left:6px;bottom:6px;background:rgba(15,37,55,.75);color:#fff;font-size:11px;padding:2px 7px;border-radius:5px}
+.fo .nf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut2);font-size:12px;text-align:center;padding:8px}
+.fo.drag{opacity:.4}.fo.over{outline:3px dashed var(--pri);outline-offset:-3px}
+.fo.empty{display:flex;align-items:center;justify-content:center;color:var(--mut2);cursor:default}
+.fo.covmiss{border:2px dashed var(--red);background:var(--redbg);color:var(--red);font-weight:600}
+.seg{display:inline-flex;background:#EEF1F4;border-radius:8px;padding:4px}.seg button{border:none;background:transparent;padding:7px 14px;border-radius:6px;cursor:pointer;color:var(--mut)}.seg button.on{background:#fff;color:var(--ink);font-weight:600}
+.msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:11px 18px;border-radius:10px;display:none;z-index:50;max-width:90vw}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:60;cursor:zoom-out}.zoom img{max-width:94vw;max-height:92vh}
+.login{max-width:400px;margin:14vh auto}
+.dirty{position:fixed;bottom:18px;right:24px;background:#FDF1E1;border:1px solid #F0C98A;color:#7A4A06;padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:40}
+.inl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.info{background:#F8FAFB;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--mut)}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}.colr{position:static}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}.fotos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.f.saved input,.f.saved select,.f.saved textarea,.f.saved summary{border-color:var(--ok)!important;background:var(--okbg)!important;transition:background .3s}
+.fo img+.nf{display:none}
+input.mini{height:36px;border:1px solid var(--in);border-radius:6px;padding:0 8px;width:90px}
+details.ms{position:relative}
+details.ms summary{list-style:none;height:42px;border:1px solid var(--in);border-radius:8px;padding:0 34px 0 12px;font-size:14px;font-weight:400;color:var(--ink);background:#fff;display:flex;align-items:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.ms summary::-webkit-details-marker{display:none}
+details.ms summary::after{content:"▾";position:absolute;right:12px;color:var(--mut)}
+details.ms .msl{position:absolute;z-index:10;top:46px;left:0;right:0;background:#fff;border:1px solid var(--in);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-weight:400;color:var(--ink)}
+</style>
+
+</head>
+<body>
+<div id="root">
+  <div class="card login" id="login">
+    <h2 style="margin:0 0 6px">Gestionale DCI</h2>
+    <p class="small" style="margin:0 0 18px">Accedi con l'email e la password del tuo utente.</p>
+    <form id="lf" style="display:flex;flex-direction:column;gap:14px">
+      <label class="f">Email<input id="le" type="email" autocomplete="username"></label>
+      <label class="f">Password<input id="lp" type="password" autocomplete="current-password"></label>
+      <button class="btn pri" type="submit">Entra</button>
+    </form>
+    <p class="small" id="lerr" style="color:var(--red)"></p>
+  </div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="zoom" id="zoom"><img id="zimg" alt=""></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+
+<script>
+{
+const URL_='https://rwclbavfvmsnombfqgfe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3Y2xiYXZmdm1zbm9tYmZxZ2ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTI1MDEsImV4cCI6MjExMjI4ODUwMX0.jxqLueePBlnYtzCJJ4lXeT_pu4lv9vMTBbGYscfpDmg';
+const sb=supabase.createClient(URL_,KEY);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null||v===''?'':Number(v).toLocaleString('it-IT',{maximumFractionDigits:2})+' €';
+const eur2=v=>v==null?'':Number(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dt=v=>v?new Date(v).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}):'';
+const dth=v=>v?new Date(v).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const STATI={bozza:'Bozza',approvata:'Attiva',archiviata:'Archiviata'};
+const pillStato=s=>`<span class="pill ${s==='approvata'?'ok':s==='archiviata'?'arch':''}">${esc(STATI[s]||s)}</span>`;
+const CANALI=[['daycharteribiza','daycharteribiza.com'],['catamaransibiza','catamaransibiza.com'],['wordpress_attuale','Sito WordPress attuale'],['offerte_pdf','Offerte e PDF']];
+const RUOLI={prenotazioni:'Booking manager',disponibilita:'Booking manager',fatturazione:'Fatturazione',operativo:'Base / imbarchi',emergenze:'Emergenze',listini:'Listini',altro:'Altro'};
+const RUOLI_SUB={prenotazioni:'disponibilità, prenotazioni, listini',disponibilita:'disponibilità, prenotazioni, listini',fatturazione:'richiesta fatture, pagamenti',operativo:'facoltativo'};
+const CAL=['Link alla pagina del gestore','Feed iCal (lettura automatica)','Kpitanea (feed iCal)','Maradigma (feed iCal)','Portbase','Google Calendar','Solo su richiesta'];
+const PAG=['50% alla prenotazione, 50% ed extra all\'imbarco','100% alla prenotazione','30% alla prenotazione, 70% prima dell\'imbarco','100% un mese prima dell\'imbarco'];
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const CONSUMO_MET=[['l_h','litri / ora'],['l_miglio','litri / miglio']];
+/* Avvisi -> campi della scheda. L'avviso si chiude da solo quando uno dei suoi campi viene compilato e tutti sono pieni. */
+const MAPPA_B={"Commissione":['_comm'],"Società e conto di pagamento":['societa_id','conto_id'],"Posizione d'imbarco":['pin'],"Pontile e posizione d'imbarco":['pontile','pin'],
+  "Consumo":['_consumo'],"Persone":['persone_giorno','persone_notte'],"Persone notte":['persone_notte'],"Cabine e bagni":['cabine','bagni'],"Cabine":['cabine'],"Bagni":['bagni'],"Equipaggio":['equipaggio_n'],
+  "Anno":['anno_costruzione'],"Anno di costruzione":['anno_costruzione'],"Anno, motori, velocità":['anno_costruzione','motori','velocita_crociera_kn'],"IVA":['s_iva_inclusa','s_iva_pct'],
+  "Foto":['_cover'],"Extra":['_extra'],"Dotazioni e water toys":['_voci']};
+const MAPPA_G={"Contatto booking":['_booking'],"Calendario online":['calendario_sistema'],"Società che fattura":['_soc']};
+/* consumo completo = metodo + il valore che serve per quel metodo (17/12) */
+/* 17/12 sera: unità (vuota = litri/ora, il caso normale) + numero di litri; il dettaglio non si usa più */
+const consumoOk=o=>o.consumo_metodo==='l_miglio'?!vuoto(o.consumo_l_miglio):!vuoto(o.consumo_lh);
+/* campi arancioni della barca (17/12), stessa regola per scheda e lista */
+const calOnline=g=>/kpitanea|maradigma|portbase|ical|google/i.test(g?.calendario_sistema||'');
+const EDP={};
+/* copertura dei periodi di prezzo sull'anno: giorni senza prezzo e giorni con due prezzi (19/12) */
+function copertura(fasce,anno){if(!fasce||!fasce.length)return{buchi:[],sovr:[]};const d0=Date.UTC(anno,0,1),n=(Date.UTC(anno+1,0,1)-d0)/864e5;let c=new Array(n).fill(0);
+  for(const f of fasce)for(const x of f.fascia_intervallo||[]){let a=Math.round((Date.parse(x.dal)-d0)/864e5),z=Math.round((Date.parse(x.al)-d0)/864e5);a=Math.max(a,0);z=Math.min(z,n-1);for(let i=a;i<=z;i++)c[i]++}
+  const g=i=>{const d=new Date(d0+i*864e5);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
+  const tratti=p=>{const r=[];let i=0;while(i<n){if(p(c[i])){let j=i;while(j+1<n&&p(c[j+1]))j++;r.push(i===j?g(i):g(i)+'–'+g(j));i=j+1}else i++}return r};
+  const m0=(Date.UTC(anno,4,1)-d0)/864e5,m1=(Date.UTC(anno,10,1)-d0)/864e5-1;const cs=c.map((v,i)=>i<m0||i>m1?1:v);const cc=c;c=cs;const bu=tratti(v=>v===0);c=cc;
+  return{buchi:bu,sovr:tratti(v=>v>1)}}
+const arancBarca=(b,{rbBase,tAlt,gest})=>[['Cabine','cabine',vuoto(b.cabine)],['Bagni','bagni',vuoto(b.bagni)],['Persone notte','persone_notte',vuoto(b.persone_notte)],['Equipaggio','equipaggio_n',vuoto(b.equipaggio_n)],
+  ['Anno di costruzione','anno_costruzione',vuoto(b.anno_costruzione)],['Consumo','_consumo',!consumoOk(b)],['Commissione','_comm',!rbBase?.confermata],
+  ['Giorni di anticipo della tariffa «'+(tAlt?.nome||'')+'»','_tar',!!tAlt&&vuoto(tAlt.anticipo_min_giorni)],
+  ['Link del calendario della barca','calendario_link',calOnline(gest)&&vuoto(b.calendario_link)]];
+const CAMPI_ANNULLABILI={barca:1,stagione_barca:1,gestore:1,tariffa_stagione:1};
+let U=null,L={},nav='barche';
+const toast=t=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3200)};
+const fail=e=>{console.error(e);toast('Errore: '+(e.message||e))};
+async function q(p){const {data,error}=await p;if(error)throw error;return data}
+async function log(tab,id,campo,prima,dopo){try{await sb.from('storico_modifica').insert({utente_id:U.id,agente_ai:false,tabella:tab,record_id:String(id),campo,prima:prima===undefined?null:{v:prima},dopo:dopo===undefined?null:{v:dopo},fonte:'pannello'})}catch(e){console.warn(e)}}
+const vuoto=v=>v===null||v===undefined||v==='';
+const opt=(list,val,lab='— da indicare —')=>`<option value="">${lab}</option>`+list.map(([v,t])=>`<option value="${esc(v)}" ${String(val??'')===String(v)?'selected':''}>${esc(t)}</option>`).join('');
+const fld=(lab,inner,cls='',extra='')=>`<label class="f ${cls}" ${extra}>${lab}${inner}</label>`;
+function parsePin(s){s=(s||'').trim();if(!s)return [null,null];let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);return m?[Number(m[1]),Number(m[2])]:undefined}
+function leggi(el){let v=el.type==='checkbox'?el.checked:el.value.trim();if(el.type==='checkbox')return v;if(v==='')return null;if(el.dataset.ty==='n'){v=Number(v.replace(',','.'));if(isNaN(v))throw new Error('numero non valido');}else if(el.dataset.ty==='b')v=v==='true';return v}
+function segnaSalvato(el){const f=el.closest('.f')||el;f.classList.add('saved');setTimeout(()=>f.classList.remove('saved'),1400)}
+const ricarica=(fn)=>{const y=scrollY;return fn().then(()=>scrollTo(0,y))};
+
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error){$('lerr').textContent='Accesso non riuscito: '+error.message;return}start()});
+$('zoom').onclick=()=>$('zoom').style.display='none';
+
+async function start(){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return;U=user;
+  try{
+    const [g,t,s,p,c,m,a,u,ce,vc]=await Promise.all([q(sb.from('gestore').select('id,codice,nome').order('nome')),q(sb.from('tipo_barca').select('*').order('ordine')),q(sb.from('stile_barca').select('*').order('ordine')),q(sb.from('porto').select('id,nome').order('nome')),q(sb.from('cantiere').select('id,nome').order('nome')),q(sb.from('marina').select('id,nome,porto_id').order('nome')),q(sb.from('area_navigazione').select('*').order('id')),q(sb.from('uso_barca').select('*')),q(sb.from('categoria_extra').select('*').order('ordine')),q(sb.from('voce_catalogo').select('*').order('ordine'))]);
+    L={gestori:g,tipi:t,stili:s,porti:p,cantieri:c,marine:m,aree:a,usi:u,catex:ce,voci:vc.filter(v=>v.attiva!==false)};
+  }catch(e){fail(e);$('root').innerHTML='<div class="card login">Il tuo utente non ha ancora il profilo attivo nel database. Avvisa Claude.</div>';return}
+  $('root').innerHTML=`<div class="shell"><aside class="side"><div class="brand">Day Charter Ibiza</div><div class="brand2">Gestionale · interno</div>
+    <div class="it on" data-n="barche">⌂&nbsp; Barche</div><div class="it" data-n="gestori">☺&nbsp; Gestori</div>
+    <div class="ph">Prossime fasi</div><div class="fut">Richieste<span>gen</span></div><div class="fut">Offerte<span>feb</span></div><div class="fut">Prenotazioni<span>mar</span></div><div class="fut">Clienti<span>mar</span></div>
+    <div class="who">${esc(user.email)}<a id="logout">Esci</a></div></aside><main id="app"></main></div>`;
+  document.querySelectorAll('.side .it').forEach(d=>d.onclick=()=>{nav=d.dataset.n;nav==='barche'?listaBarche():listaGestori()});
+  $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  listaBarche();
+}
+const app=()=>$('app');
+const navOn=n=>document.querySelectorAll('.side .it').forEach(x=>x.classList.toggle('on',x.dataset.n===n));
+
+/* storico con annullamento (× = rimette il valore di prima) */
+function storicoHtml(sto){
+  if(!sto.length)return '<p class="small">Nessuna modifica dal pannello.</p>';
+  return sto.map(h=>{const ok=CAMPI_ANNULLABILI[h.tabella]&&h.prima&&('v' in h.prima)&&/^[a-z_]+$/.test(h.campo||'');
+    const val=x=>x&&('v' in x)?(x.v===null||x.v===''?'vuoto':String(typeof x.v==='object'?JSON.stringify(x.v):x.v).slice(0,40)):'';
+    return `<div class="av" style="margin-bottom:6px"><div><span style="color:var(--ink);font-size:12px">${dth(h.quando)} · ${h.agente_ai?'agente AI':esc(h.fonte||'pannello')} · <b>${esc(h.campo||h.tabella)}</b></span>${h.prima||h.dopo?`<span class="small" style="display:block">${esc(val(h.prima))} → ${esc(val(h.dopo))}</span>`:''}</div>${ok?`<button class="x" data-undo="${h.id}" title="Annulla questa modifica">×</button>`:'<span class="small" style="white-space:nowrap">non annullabile da qui</span>'}</div>`}).join('');
+}
+function legaAnnulla(sto,dopo){
+  document.querySelectorAll('[data-undo]').forEach(bt=>bt.onclick=async()=>{
+    if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='?';bt.title='Clic di nuovo per annullare';bt.style.color='var(--red)';return}
+    const h=sto.find(x=>String(x.id)===bt.dataset.undo);
+    try{const cur=(await q(sb.from(h.tabella).select(h.campo).eq('id',h.record_id)))[0];
+      await q(sb.from(h.tabella).update({[h.campo]:h.prima.v}).eq('id',h.record_id));
+      await log(h.tabella,h.record_id,h.campo,cur?.[h.campo],h.prima.v);toast('Modifica annullata');dopo()}catch(e){fail(e)}});
+}
+
+/* ================= ELENCO BARCHE ================= */
+let F={q:'',g:'',t:'',m:'',st:'',ck:false,ord:'ctrl',dir:-1};
+async function listaBarche(){
+  navOn('barche');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{
+    const [bs,cs,st,fp,ag]=await Promise.all([
+      q(sb.from('barca').select('id,nome,modello,cantiere_id,tipo_codice,lunghezza_m,persone_giorno,marina_id,porto_id,gestore_id,stato,cabine,bagni,persone_notte,equipaggio_n,anno_costruzione,consumo_metodo,consumo_lh,consumo_l_miglio,calendario_link').order('nome')),
+      q(sb.from('controllo').select('barca_id,bloccante,campo').not('barca_id','is',null).eq('risolto',false).eq('ignorato',false)),
+      q(sb.from('stagione_barca').select('id,barca_id,anno,iva_inclusa,iva_pct,anno_listino,conferma_anno')),
+      q(sb.from('fascia_prezzo').select('stagione_id,prezzo,fascia_intervallo(dal,al)')),
+      q(sb.from('aggiornamento_proposto').select('id,barca_id,fonte,stato').not('stato','in','(confermato,scartato,applicato)'))]);
+    const [gsx,rcx,tsx,fox]=await Promise.all([q(sb.from('gestore').select('id,calendario_sistema')),q(sb.from('regola_commissione').select('barca_id,mese_da,confermata,tipo_noleggio').not('barca_id','is',null)),
+      q(sb.from('tariffa_stagione').select('stagione_id,nome,anticipo_min_giorni')),q(sb.from('foto').select('barca_id,copertina').eq('copertina',true).in('stato',['proposta','confermata']))]);
+    const anno=Math.max(...st.map(s=>s.anno),2027),oc={},pr={};
+    const sid={};for(const s of st)if(s.anno===anno)sid[s.id]=s;
+    /* controlli calcolati come nella scheda: rossi dai dati, arancioni, avvisi del lettore */
+    const ultima={};for(const x of st)if(!ultima[x.barca_id]||x.anno>ultima[x.barca_id].anno)ultima[x.barca_id]=x;
+    const sConF=new Set(fp.map(f=>f.stagione_id)),conCover=new Set(fox.map(f=>f.barca_id));
+    for(const b of bs){const sb_=ultima[b.id],tAlt=sb_&&tsx.find(t=>t.stagione_id===sb_.id);
+      const rossi=[!b.tipo_codice,!b.gestore_id,vuoto(b.lunghezza_m),vuoto(b.persone_giorno),!b.porto_id,!sb_||!sConF.has(sb_.id)||sb_.iva_inclusa==null,!!(sb_&&sb_.anno_listino&&sb_.anno_listino!==sb_.anno&&!sb_.conferma_anno),!conCover.has(b.id)].filter(Boolean).length;
+      const DC=arancBarca(b,{rbBase:rcx.find(r=>r.barca_id===b.id&&!r.mese_da&&r.tipo_noleggio!=='settimana'),tAlt,gest:gsx.find(g=>g.id===b.gestore_id)}).filter(x=>x[2]);
+      const dk=new Set(DC.map(x=>x[1]));
+      const av=cs.filter(c=>c.barca_id===b.id&&!(MAPPA_B[c.campo]||[]).some(k=>dk.has(k)));
+      const bloc=av.filter(c=>c.bloccante&&!(c.campo==='Foto'&&!conCover.has(b.id))).length;
+      const fsb=sb_?fp.filter(f=>f.stagione_id===sb_.id):[];const cop=copertura(fsb,sb_?.anno||2027);
+      oc[b.id]={b:rossi+(cop.sovr.length?1:0)+bloc,a:DC.length+(fsb.length&&cop.buchi.length?1:0),n:av.filter(c=>!c.bloccante).length}}
+    for(const f of fp){const s=sid[f.stagione_id];if(!s||f.prezzo==null)continue;const v=s.iva_inclusa===false?f.prezzo*(1+(s.iva_pct??21)/100):Number(f.prezzo);const r=pr[s.barca_id]??=[v,v];r[0]=Math.min(r[0],v);r[1]=Math.max(r[1],v)}
+    const nm=(arr,k='codice',lab='nome_es')=>Object.fromEntries(arr.map(x=>[x[k],x[lab]]));
+    const TN=nm(L.tipi),CN=nm(L.cantieri,'id','nome'),MN=nm(L.marine,'id','nome'),PN=nm(L.porti,'id','nome'),GN=nm(L.gestori,'id','nome');
+    const barcaTxt=b=>[CN[b.cantiere_id],b.modello].filter(Boolean).join(' ');
+    const tot=b=>(oc[b.id]?.b||0)*10000+(oc[b.id]?.a||0)*100+(oc[b.id]?.n||0);
+    const KEY={barca:barcaTxt,nome:b=>b.nome||'',gestore:b=>GN[b.gestore_id]||'',tipo:b=>TN[b.tipo_codice]||'',lungh:b=>Number(b.lunghezza_m||0),pers:b=>Number(b.persone_giorno||0),marina:b=>MN[b.marina_id]||PN[b.porto_id]||'',prezzo:b=>pr[b.id]?.[0]||0,stato:b=>b.stato,ctrl:tot};
+    const COLS=[['barca','Barca'],['nome','Nome'],['gestore','Gestore'],['tipo','Tipo'],['lungh','Lungh.'],['pers','Pers.'],['marina','Marina'],['prezzo','Prezzo/giorno '+anno],['stato','Stato'],['ctrl','Controlli aperti']];
+    const draw=()=>{
+      let rows=bs.filter(b=>{const txt=(b.nome+' '+barcaTxt(b)).toLowerCase();return(!F.q||txt.includes(F.q.toLowerCase()))&&(!F.g||b.gestore_id===F.g)&&(!F.t||b.tipo_codice===F.t)&&(!F.m||String(b.marina_id)===F.m)&&(!F.st||b.stato===F.st)&&(!F.ck||tot(b))});
+      const k=KEY[F.ord];rows.sort((a,b)=>{const x=k(a),y=k(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'it'))*F.dir||String(a.nome).localeCompare(String(b.nome),'it')});
+      document.querySelectorAll('#lh th').forEach(th=>th.querySelector('.ar').textContent=th.dataset.k===F.ord?(F.dir>0?' ▲':' ▼'):'');
+      $('lb').innerHTML=rows.map(b=>`<tr data-id="${b.id}"><td><a><b>${esc(barcaTxt(b))||'—'}</b></a></td><td>${esc(b.nome||'')}</td><td>${esc(GN[b.gestore_id]||'')}</td><td>${esc(TN[b.tipo_codice]||'')}</td><td>${b.lunghezza_m?Number(b.lunghezza_m).toLocaleString('it-IT',{minimumFractionDigits:2})+' m':''}</td><td>${b.persone_giorno??''}</td><td>${esc(MN[b.marina_id]||PN[b.porto_id]||'')}</td><td>${pr[b.id]?(Math.round(pr[b.id][0])===Math.round(pr[b.id][1])?eur(Math.round(pr[b.id][0])):Math.round(pr[b.id][0]).toLocaleString('it-IT')+' – '+eur(Math.round(pr[b.id][1]))):''}</td><td>${pillStato(b.stato)}</td><td>${tot(b)?[oc[b.id].b?`<span style="color:var(--red);font-weight:600">${oc[b.id].b} ${oc[b.id].b===1?'rosso':'rossi'}</span>`:'',oc[b.id].a?`<span class="oc">${oc[b.id].a} da completare</span>`:'',oc[b.id].n?`<span class="oc">${oc[b.id].n} avvisi</span>`:''].filter(Boolean).join(' · '):'<span style="color:var(--ok)">ok</span>'}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Nessuna barca con questi filtri.</td></tr>';
+      $('lc').textContent=`${rows.length} barche · stagione ${anno} · prezzi IVA inclusa`;
+      document.querySelectorAll('#lb tr[data-id]').forEach(r=>r.onclick=()=>schedaBarca(r.dataset.id));
+    };
+    const sel=(id,lab,list,val,all='Tutti')=>fld(lab,`<select id="${id}"><option value="">${all}</option>${list.map(([v,t])=>`<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`);
+    app().innerHTML=`<div class="head"><div><h1>Barche</h1><div class="mut" id="lc" style="margin-top:4px"></div></div>
+      <div class="inl"><button class="btn ghost" disabled title="In arrivo">Leggi scheda con AI ▾</button><button class="btn pri" disabled title="In arrivo">+ Nuova barca</button></div></div>
+      ${ag.length?`<div class="card" style="background:#FFF8EE;border-color:#F0C98A;margin-bottom:18px"><b>Aggiornamenti da confermare · ${ag.length}</b></div>`:''}
+      <div class="card" style="margin-bottom:18px"><div class="filters">
+        ${fld('Cerca',`<input id="fq" value="${esc(F.q)}" placeholder="Nome, cantiere, modello…">`)}
+        ${sel('fg','Gestore',L.gestori.map(g=>[g.id,g.nome]),F.g)}${sel('ft','Tipo',L.tipi.map(t=>[t.codice,t.nome_es]),F.t)}${sel('fm','Marina',L.marine.map(t=>[t.id,t.nome]),F.m,'Tutte')}${sel('fst','Stato',Object.entries(STATI),F.st)}
+        <label class="ck span2" style="align-self:end;min-height:42px"><input type="checkbox" id="fck" ${F.ck?'checked':''}> Solo con dati da controllare</label>
+      </div></div>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr id="lh">${COLS.map(([k,v])=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap">${v}<span class="ar"></span></th>`).join('')}</tr></thead><tbody id="lb"></tbody></table></div>
+      <p class="small" style="margin-top:14px">Clic sull'intestazione di una colonna per riordinare. In cima le barche con più lavoro da fare. La ricerca per data, persone e budget sarà nello strumento Offerte.</p>`;
+    $('fq').oninput=e=>{F.q=e.target.value;draw()};
+    for(const [i,k] of [['fg','g'],['ft','t'],['fm','m'],['fst','st']])$(i).onchange=e=>{F[k]=e.target.value;draw()};
+    $('fck').onchange=e=>{F.ck=e.target.checked;draw()};
+    document.querySelectorAll('#lh th').forEach(th=>th.onclick=()=>{if(F.ord===th.dataset.k)F.dir*=-1;else{F.ord=th.dataset.k;F.dir=th.dataset.k==='ctrl'?-1:1}draw()});
+    draw();
+  }catch(e){fail(e)}
+}
+
+/* ================= SCHEDA BARCA ================= */
+async function schedaBarca(id,lang='es'){
+  navOn('barche');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{
+    const b=(await q(sb.from('barca').select('*').eq('id',id)))[0];
+    const [gg,cs,fs,st,rc,soc,con,tx,ar,us,pub,rex,grex,exg,bst]=await Promise.all([
+      q(sb.from('gestore').select('*').eq('id',b.gestore_id)),
+      q(sb.from('controllo').select('*').eq('barca_id',id).eq('risolto',false).eq('ignorato',false)),
+      q(sb.from('foto').select('*').eq('barca_id',id).in('stato',['proposta','confermata']).order('ordine')),
+      q(sb.from('stagione_barca').select('*').eq('barca_id',id).order('anno',{ascending:false})),
+      q(sb.from('regola_commissione').select('*').eq('gestore_id',b.gestore_id)),
+      q(sb.from('gestore_societa').select('*').eq('gestore_id',b.gestore_id)),
+      q(sb.from('gestore_conto').select('*').eq('gestore_id',b.gestore_id)),
+      q(sb.from('barca_testo').select('*').eq('barca_id',id)),
+      q(sb.from('barca_area').select('*').eq('barca_id',id)),
+      q(sb.from('barca_uso').select('*').eq('barca_id',id)),
+      q(sb.from('pubblicazione').select('*').eq('barca_id',id)),
+      q(sb.from('barca_regola_extra').select('*').eq('barca_id',id)),
+      q(sb.from('gestore_regola_extra').select('*').eq('gestore_id',b.gestore_id)),
+      q(sb.from('extra_gestore').select('*').eq('gestore_id',b.gestore_id).order('ordine')),
+      q(sb.from('barca_stile').select('*').eq('barca_id',id))]);
+    const gest=gg[0]||{},s=st[0];let fasce=[],voci=[],exb=[],tar=[],pns=[];
+    if(s)[fasce,voci,exb,tar]=await Promise.all([q(sb.from('fascia_prezzo').select('*,fascia_intervallo(id,dal,al)').eq('stagione_id',s.id).order('ordine')),q(sb.from('voce_stagione').select('*').eq('stagione_id',s.id).order('ordine')),q(sb.from('extra_barca').select('*').eq('stagione_id',s.id).order('ordine')),q(sb.from('tariffa_stagione').select('*').eq('stagione_id',s.id))]);
+    const ids=[id,s?.id,...tar.map(t=>t.id)].filter(Boolean).map(String);
+    const sto=await q(sb.from('storico_modifica').select('id,quando,agente_ai,campo,fonte,tabella,record_id,prima,dopo').in('record_id',ids).order('quando',{ascending:false}).limit(8));
+    const T={es:tx.find(t=>t.lingua==='es')||{},en:tx.find(t=>t.lingua==='en')||{}};
+    const rb=rc.filter(r=>r.barca_id===id&&r.tipo_noleggio!=='settimana'),rbBase=rb.find(r=>!r.mese_da),rbPer=rb.filter(r=>r.mese_da);
+    const rg=rc.find(r=>!r.barca_id&&!r.barca_nome_atteso&&!r.mese_da&&r.tipo_noleggio!=='settimana');
+    const commG=rg?.pct??gest.commissione_pct;
+    const cover=fs.find(f=>f.copertina),coverConf=fs.some(f=>f.copertina&&f.stato==='confermata'),propos=fs.filter(f=>f.stato==='proposta').length;
+    const pubOn=Object.fromEntries(pub.map(p=>[p.canale,p.attivo]));
+    const stili=new Set(bst.map(x=>x.stile_codice));if(!stili.size&&b.stile_codice)stili.add(b.stile_codice);
+    /* dati bloccanti (regole 15/12) */
+    const BL=[];
+    if(!b.tipo_codice)BL.push(['Tipo','Indica il tipo di barca.','tipo_codice']);
+    if(!b.gestore_id)BL.push(['Gestore','Indica il gestore.','gestore_id']);
+    if(vuoto(b.lunghezza_m))BL.push(['Lunghezza','Indica la lunghezza.','lunghezza_m']);
+    if(vuoto(b.persone_giorno))BL.push(['Persone day charter','Indica quante persone.','persone_giorno']);
+    if(!b.porto_id)BL.push(['Porto base','Indica il porto base.','porto_id']);
+    if(!s||!fasce.length)BL.push(['Prezzi','Nessun listino caricato.','_prezzi']);else if(s.iva_inclusa==null)BL.push(['Prezzi','Indica se il listino è IVA inclusa o esclusa.','s_iva_inclusa']);
+    if(s&&s.anno_listino&&s.anno_listino!==s.anno&&!s.conferma_anno)BL.push(['Anno del listino',`Prezzi del ${s.anno_listino}: il fornitore conferma che valgono per il ${s.anno}? Finché non confermi, la barca non va in offerta.`,'_anno']);
+    const COP=copertura(fasce,s?.anno||2027);if(s&&COP.sovr.length)BL.push(['Periodi sovrapposti','Alcuni giorni hanno due prezzi: '+COP.sovr.join(', ')+'.','_periodi']);
+    if(!cover)BL.push(['Foto di copertina',fs.length?'Scegli la copertina con la stellina.':'Nessuna foto caricata.','_cover']);
+    for(const c of cs.filter(c=>c.bloccante))if(!(c.campo==='Foto'&&BL.some(x=>x[2]==='_cover')))BL.push([c.campo,(c.nota||'').split(' | ')[0],null]);
+    let AV=cs.filter(c=>!c.bloccante);
+    const missK=new Set(BL.map(x=>x[2]).filter(Boolean)),warnK=new Set(AV.flatMap(c=>MAPPA_B[c.campo]||[]));
+    const cl=k=>missK.has(k)?'miss':warnK.has(k)?'warn':'';
+    const TN=L.tipi.map(t=>[t.codice,t.nome_es]);
+    const stiliPer=t=>L.stili.filter(x=>!t||!x.tipo_codice||x.tipo_codice===t||stili.has(x.codice));
+    const titolo=[L.cantieri.find(c=>c.id===b.cantiere_id)?.nome,b.modello].filter(Boolean).join(' ')+(b.nome?` «${b.nome}»`:'');
+    const pin=b.pin_lat!=null?`${b.pin_lat}, ${b.pin_lng}`:'';
+    const principale=con.find(c=>c.principale)||(con.length===1?con[0]:null);
+    const contoEff=con.find(c=>c.id===b.conto_id)||principale;
+    const socEff=soc.find(x=>x.id===(b.societa_id||contoEff?.societa_id))||soc.find(x=>x.principale)||soc[0];
+    const anno=s?.anno||2027,ivaP=Number(s?.iva_pct??21);
+    const dateStr=f=>(f.fascia_intervallo||[]).map(x=>x.dal.slice(5).split('-').reverse().join('/')+' – '+x.al.slice(5).split('-').reverse().join('/')).join(', ');
+    const soloDate=fasce.length&&fasce.every(f=>dateStr(f).replace(/\s/g,'')===String(f.etichetta||'').replace(/\s/g,''));
+    const tAlt=tar.find(t=>t.tipo==='alternativa');
+    const hasAlt=fasce.some(f=>f.prezzo_alternativo!=null),hasSett=fasce.some(f=>f.prezzo_settimana!=null),hasSettAlt=fasce.some(f=>f.prezzo_settimana_alternativo!=null);const nomeAlt=tAlt?.nome||fasce.find(f=>f.etichetta_alternativa)?.etichetta_alternativa||'Tariffa alternativa';
+    const lordo=v=>v==null?null:(s?.iva_inclusa===false?v*(1+ivaP/100):Number(v));
+    const dIt=d=>d.slice(8)+'/'+d.slice(5,7);
+    const tabEdit=()=>`<div style="overflow-x:auto;margin-top:18px"><table class="t"><thead><tr><th>Periodo</th><th>Date (dal – al)</th><th class="r">Prezzo giorno</th>${hasAlt?`<th class="r">${esc(nomeAlt)} · giorno</th>`:''}${hasSett?'<th class="r">Prezzo settimana</th>':''}${hasSettAlt?`<th class="r">${esc(nomeAlt)} · settimana</th>`:''}<th></th></tr></thead><tbody>${fasce.map(f=>`<tr><td><input data-fp="${f.id}" data-c="etichetta" value="${esc(f.etichetta)}" style="min-width:150px"></td><td>${(f.fascia_intervallo||[]).sort((a,b)=>a.dal<b.dal?-1:1).map(x=>`<div style="white-space:nowrap;margin-bottom:4px"><input type="date" data-fi="${x.id}" data-c="dal" value="${x.dal}" min="${anno}-01-01" max="${anno}-12-31"> – <input type="date" data-fi="${x.id}" data-c="al" value="${x.al}" min="${anno}-01-01" max="${anno}-12-31"> <button class="x" data-fidel="${x.id}" title="Togli queste date">×</button></div>`).join('')}<a data-fiadd="${f.id}" class="small">+ altre date</a></td><td class="r"><input data-fp="${f.id}" data-c="prezzo" data-ty="n" value="${esc(f.prezzo)}" inputmode="decimal" style="width:90px;text-align:right"></td>${hasAlt?`<td class="r"><input data-fp="${f.id}" data-c="prezzo_alternativo" data-ty="n" value="${esc(f.prezzo_alternativo)}" inputmode="decimal" style="width:90px;text-align:right"></td>`:''}${hasSett?`<td class="r"><input data-fp="${f.id}" data-c="prezzo_settimana" data-ty="n" value="${esc(f.prezzo_settimana)}" inputmode="decimal" style="width:90px;text-align:right"></td>`:''}${hasSettAlt?`<td class="r"><input data-fp="${f.id}" data-c="prezzo_settimana_alternativo" data-ty="n" value="${esc(f.prezzo_settimana_alternativo)}" inputmode="decimal" style="width:90px;text-align:right"></td>`:''}<td><button class="x" data-fpdel="${f.id}" title="Togli questo periodo">×</button></td></tr>`).join('')}
+      <tr><td><input id="fpn_et" placeholder="Nuovo periodo, es. Alta stagione"></td><td class="small mut">le date si aggiungono dopo</td><td class="r"><input id="fpn_pr" data-ty="n" inputmode="decimal" placeholder="prezzo" style="width:90px;text-align:right"></td>${hasAlt?'<td></td>':''}${hasSett?'<td></td>':''}${hasSettAlt?'<td></td>':''}<td><button class="btn" id="fpn_add">Aggiungi</button></td></tr></tbody></table></div>
+      <p class="small" style="margin:8px 0 0">Prezzi come sul listino del fornitore (${s?.iva_inclusa===false?'IVA esclusa':'IVA inclusa'}). Ogni modifica si salva da sola ed entra nello storico. </p><div style="margin-top:12px"><button class="btn" id="edpoff">Chiudi modifiche</button></div>`;
+    const cella=v=>{const p=lordo(v);if(p==null)return '';const imp=p/(1+ivaP/100);return `<b>${eur(p)}</b><div class="small" style="white-space:nowrap">${eur2(imp)} + IVA ${eur2(p-imp)}</div>`};
+    /* campi arancioni (17/12): calcolati ogni volta; restano finché il dato manca, anche dopo l'approvazione */
+    const ARANC=arancBarca(b,{rbBase,tAlt,gest});
+    const DC=ARANC.filter(x=>x[2]).map(([lab,k])=>({lab,k,nota:AV.filter(c=>(MAPPA_B[c.campo]||[]).includes(k)).map(c=>(c.nota||'').split(' | ')[0]).filter(t=>t&&!/^Dato importante non trovato/.test(t)).join(' · ')}));
+    if(s&&fasce.length&&COP.buchi.length)DC.push({lab:'Giorni senza prezzo in stagione',k:'_buchi',nota:'Tra maggio e ottobre: '+COP.buchi.join(', ')+'. Fuori stagione (gennaio–aprile, novembre–dicembre) si lascia vuoto.'});
+    AV=AV.filter(c=>!(MAPPA_B[c.campo]||[]).some(k=>DC.some(d=>d.k===k)));
+    for(const [,k] of ARANC)if(!DC.some(d=>d.k===k))warnK.delete(k);
+    for(const d of DC){warnK.add(d.k);if(d.k==='_consumo'){for(const k of['consumo_lh','consumo_l_miglio'])warnK.add(k)}}
+    const regEx=cat=>{const r=rex.find(x=>x.categoria===cat);return r?r.solo_gestore:(grex.find(x=>x.categoria===cat)?.solo_gestore||false)};
+    const commEx=gest.commissione_extra_pct;
+    const extraRows=[...exb.map(x=>({...x,o:'barca'})),...exg.map(x=>({...x,o:'gestore'}))];
+    const catN=Object.fromEntries(L.catex.map(c=>[c.codice,c.nome_it]));
+    const marine=L.marine.filter(m=>!b.porto_id||m.porto_id===b.porto_id);
+    const area1=ar[0]?.area_id,uso1=us[0]?.uso_codice;
+    const sez=[['s-dati','Dati barca'],['s-imb','Imbarco e gestore'],['s-prezzi','Prezzi'],['s-cond','Condizioni'],['s-inc','Incluso ed extra'],['s-foto','Foto'],['s-testi','Testi e SEO']];
+    const B=(k,lab,ty='t',ph='',cls='')=>fld(lab,`<input data-t="b" data-c="${k}" ${ty==='n'?'data-ty="n" inputmode="decimal"':''} value="${esc(b[k])}" placeholder="${esc(ph)}">`,cls||cl(k));
+    const vociBox=(inc)=>{const lista=voci.filter(v=>!!v.inclusa===inc);return `<div class="card" style="padding:16px;background:#FBFCFD" data-box="${inc?1:0}">
+      <div class="ch" style="margin-bottom:10px"><div class="lab" style="margin:0;color:${inc?'var(--ok)':'var(--red)'}">${inc?'Incluso':'Non incluso'}</div><button class="btn sm" data-vedit="${inc?1:0}">Modifica</button></div>
+      <div data-vview="${inc?1:0}">${lista.map(v=>esc(v.voce)).join(' · ')||'<span class="mut">—</span>'}</div>
+      <div data-vedt="${inc?1:0}" hidden>${lista.map(v=>`<div class="inl" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0" data-vrow="${v.id}"><span>${esc(v.voce)}</span><button class="x" data-vdel="${v.id}" title="Elimina questa voce">×</button></div>`).join('')}
+        <div class="inl" style="margin-top:10px"><input list="vcat" data-vnew="${inc?1:0}" placeholder="+ Aggiungi: scegli dal catalogo o scrivi" style="flex:1;height:38px;border:1px solid var(--in);border-radius:8px;padding:0 10px"><button class="btn sm" data-vadd="${inc?1:0}">Aggiungi</button></div>
+        <div class="inl" style="margin-top:12px"><button class="btn sm pri" data-vok="${inc?1:0}">Fatto</button><button class="btn sm" data-vno="${inc?1:0}">Annulla</button></div></div></div>`};
+
+    app().innerHTML=`<div class="head"><div style="display:flex;flex-direction:column;gap:6px"><a id="bk" style="font-size:13px;font-weight:500">← Barche</a>
+        <div class="inl" style="gap:12px"><h1>${esc(titolo||b.nome)}</h1>${pillStato(b.stato)}</div></div>
+      <div class="inl" style="gap:10px;align-items:center">
+        <button class="btn ghost" disabled title="In arrivo">Vedi come sul sito</button><button class="btn ghost" disabled title="In arrivo">Vedi come nel PDF</button>
+        ${b.stato==='bozza'?`<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><button class="btn pri" id="ap" ${BL.length?'disabled':''}>Approva</button>${BL.length?`<span style="font-size:12px;color:var(--red)">${BL.length===1?'manca 1 dato bloccante':'mancano '+BL.length+' dati bloccanti'}</span>`:''}</div>`:''}
+      </div></div>
+      <nav class="tabs">${sez.map(([k,v],i)=>`<a data-sez="${k}" class="${i?'':'on'}">${v}</a>`).join('')}<span class="small" style="margin-left:auto;align-self:center">Ogni campo si salva da solo quando passi al successivo.</span></nav>
+      <div class="cols"><div class="colm">
+
+      <section class="card" id="s-dati"><div class="ch"><h2>Barca</h2><span class="note">bordo rosso = obbligatorio per approvare · arancione = dato importante o avviso</span></div>
+        <div class="g3">
+          ${fld('Cantiere',`<select data-t="b" data-c="cantiere_id" data-ty="n">${opt(L.cantieri.map(c=>[c.id,c.nome]),b.cantiere_id)}</select>`)}
+          ${B('modello','Modello')}
+          ${B('nome','Nome della barca (se c\'è)')}
+          ${fld('Tipo',`<select data-t="b" data-c="tipo_codice">${opt(TN,b.tipo_codice)}</select>`,cl('tipo_codice'))}
+          <div class="f">Stile<details class="ms"><summary id="stsum">${esc([...stili].map(c=>L.stili.find(x=>x.codice===c)?.nome_es||c).join(' · ')||'— da indicare —')}</summary><div class="msl">${stiliPer(b.tipo_codice).map(x=>`<label class="ck"><input type="checkbox" data-stile="${esc(x.codice)}" ${stili.has(x.codice)?'checked':''}> ${esc(x.nome_es)}</label>`).join('')}</div></details></div>
+          ${fld('Usi',`<select data-x="uso">${opt(L.usi.map(u=>[u.codice,u.nome_es]),uso1,'— nessuno —')}</select>`)}
+        </div>
+        <h3>Dati tecnici</h3>
+        <div class="g4">
+          ${B('lunghezza_m','Lunghezza (m)','n')}${B('larghezza_m','Larghezza (m)','n')}${B('persone_giorno','Persone day charter','n')}${B('cabine','Cabine','n','',cl('cabine')||(vuoto(b.cabine)?'warn':''))}
+          ${B('anno_costruzione','Anno','n','',cl('anno_costruzione')||(vuoto(b.anno_costruzione)?'warn':''))}${B('anno_refit','Refit','n','—')}${B('persone_notte','Persone notte','n','non indicato',cl('persone_notte')||(vuoto(b.persone_notte)?'warn':''))}${B('bagni','Bagni','n','',cl('bagni')||(vuoto(b.bagni)?'warn':''))}
+          ${B('configurazione_cabine','Configurazione cabine')}${B('motori','Motori')}${B('equipaggio_n','Equipaggio (persone)','n','',cl('equipaggio_n')||(vuoto(b.equipaggio_n)?'warn':''))}${B('pescaggio_m','Pescaggio (m)','n','—')}
+          ${B('velocita_crociera_kn','Velocità crociera (kn)','n','—')}${B('velocita_max_kn','Velocità max (kn)','n','—')}
+        </div>
+        <h3>Consumo <span class="small" style="font-weight:400">come lo dà il fornitore</span></h3>
+        <div class="g3">
+          ${fld('Consumo espresso in',`<select data-t="b" data-c="consumo_metodo">${CONSUMO_MET.map(([v,t])=>`<option value="${v}" ${(b.consumo_metodo||'l_h')===v?'selected':''}>${t}</option>`).join('')}</select>`)}
+          ${b.consumo_metodo==='l_miglio'?B('consumo_l_miglio','Consumo (litri)','n','numero di litri per miglio',cl('consumo_l_miglio')):B('consumo_lh','Consumo (litri)','n','numero di litri per ora',cl('consumo_lh'))}
+        </div>
+        ${fld('Note interne',`<textarea data-t="b" data-c="note">${esc(b.note)}</textarea>`,'','style="margin-top:14px"')}
+      </section>
+
+      <section class="card" id="s-imb"><div class="ch"><h2>Imbarco e gestore</h2><span class="note">Marina, pontile e posizione: uso interno, al cliente solo a prenotazione confermata</span></div>
+        <div class="g3">
+          ${fld('Porto base',`<select data-t="b" data-c="porto_id" data-ty="n">${opt(L.porti.map(p=>[p.id,p.nome]),b.porto_id)}</select>`,cl('porto_id'))}
+          ${fld('Area di navigazione',`<select data-x="area">${opt(L.aree.map(a=>[a.id,a.nome_es]),area1)}</select>`)}
+          ${fld('Marina',`<select data-t="b" data-c="marina_id" data-ty="n">${opt(marine.map(m=>[m.id,m.nome]),b.marina_id)}</select>`)}
+          ${B('pontile','Pontile / posto','t','es. N21')}
+          ${fld('Posizione d\'imbarco (Google Maps)',`<input data-x="pin" value="${esc(pin)}" placeholder="Incolla il punto o il link">`,cl('pin'))}
+        </div>
+        <p class="small" style="margin:10px 0 18px">Pontile e posizione servono per confermare una prenotazione, non per pubblicare.</p>
+        <div class="g4">
+          ${fld('Gestore',`<select data-t="b" data-c="gestore_id">${opt(L.gestori.map(g=>[g.id,g.nome]),b.gestore_id)}</select>`,cl('gestore_id'))}
+          ${fld('Calendario (dal gestore)',`<input value="${esc(b.calendario_sistema||gest.calendario_sistema||'da indicare nella scheda del gestore')}" disabled>`)}
+          ${B('calendario_link','Link o feed del calendario della barca','t',calOnline(gest)?'https://… (serve: il gestore usa un calendario online)':'non serve: il gestore non ha un calendario online')}
+          ${fld('Commissione DCI (%)',`<input data-x="comm" inputmode="decimal" value="${esc(rbBase?.pct??'')}" placeholder="dal gestore: ${esc(commG??'—')}">`,cl('_comm'))}${B('capitano_escluso_eur','Capitano escluso dalla commissione (€)','n',gest.capitano_escluso_eur!=null?'dal gestore: '+gest.capitano_escluso_eur+' €':'vuoto = commissione su tutto il prezzo')}
+        </div>
+        <div class="info" style="margin-top:12px">${rbBase?.confermata?`Commissione <b>${rbBase.pct}%</b> confermata per questa barca${rbBase.confermata_il?' il '+new Date(rbBase.confermata_il).toLocaleDateString('it-IT'):''}${rbBase.confermata_da?' da '+esc(rbBase.confermata_da):''}.`:`Commissione ereditata dal gestore: <b>${esc(commG??'—')}%</b>, da confermare per questa barca. <button class="btn sm out" id="cconf" style="margin-left:6px" ${commG==null&&!rbBase?'disabled':''}>Conferma ${esc(rbBase?.pct??commG??'')}%</button>`}
+          ${rbPer.map(r=>`<div class="inl" style="margin-top:8px">Eccezione: <b>${r.pct}%</b> da ${MESI[r.mese_da-1]} a ${MESI[r.mese_a-1]} <button class="x" data-perdel="${r.id}" title="Togli questa eccezione">×</button></div>`).join('')}
+          <div style="margin-top:8px"><a id="peropen">+ Eccezione per periodo</a></div>
+          <div class="inl" id="perrow" hidden style="margin-top:8px">dal mese <select id="per_da" style="height:34px">${MESI.map((m,i)=>`<option value="${i+1}" ${i===6?'selected':''}>${m}</option>`).join('')}</select> al mese <select id="per_a" style="height:34px">${MESI.map((m,i)=>`<option value="${i+1}" ${i===7?'selected':''}>${m}</option>`).join('')}</select> % <input id="per_pct" inputmode="decimal" style="width:70px;height:34px;border:1px solid var(--in);border-radius:6px;padding:0 8px"> <button class="btn sm pri" id="peradd">Aggiungi</button></div>
+          <div style="margin-top:6px" class="small">Alla prenotazione la commissione si riconferma (sconti negoziati).</div></div>
+        <div style="margin-top:18px">${contoEff?`<div class="info" style="background:#fff">Pagamento a: <b>${esc(socEff?.ragione_sociale||gest.ragione_sociale||'')}</b> · ${esc(contoEff.iban)}${contoEff.banca?' ('+esc(contoEff.banca)+')':''}
+            <div style="margin-top:4px">${b.conto_id&&b.conto_id!==principale?.id?'<span class="pill warn">conto diverso dal principale</span> ':'<span class="small">conto principale del gestore · </span>'}${contoEff.verificato_telefono?'<span style="color:var(--ok)">✓ confermato</span>':'<span style="color:#B45309">da confermare per telefono (nella scheda del gestore)</span>'}
+            · <a id="ccambia">Cambia per questa barca</a>${b.conto_id&&b.conto_id!==principale?.id?' · <a id="cprinc">Torna al conto principale</a>':''}</div></div>`:`<div class="info" style="background:var(--orabg)">Nessun conto registrato per questo gestore: si aggiungono nella scheda del gestore. <a id="ccambia">Scegli</a></div>`}
+          <div class="g2" id="contorow" hidden style="margin-top:12px">
+            ${fld('Società che fattura',`<select data-t="b" data-c="societa_id">${opt(soc.map(x=>[x.id,x.ragione_sociale+(x.principale?' (principale)':'')]),b.societa_id)}</select>`)}
+            ${fld('Conto per questa barca',`<select data-t="b" data-c="conto_id">${opt(con.map(x=>[x.id,x.iban+(x.banca?' · '+x.banca:'')+(x.principale?' (principale)':'')]),b.conto_id)}</select>`)}
+          </div></div>
+      </section>
+
+      <section class="card" id="s-prezzi"><div class="ch"><h2>Prezzi stagione ${anno}</h2>${s?.anno_listino?`<span class="pill ${s.anno_listino===s.anno||s.conferma_anno?'ok':'warn'}" ${s.anno_listino===s.anno||s.conferma_anno?'':'style="color:var(--red);border-color:var(--red)"'}>Listino ${s.anno_listino}${s.anno_listino!==s.anno&&s.conferma_anno?' · confermato dal fornitore':''}</span>`:''}${s&&fasce.length&&!EDP[s.id]?'<button class="btn" id="edpon">Modifica prezzi</button>':''}</div>
+        ${s?`<div class="g4">
+          ${fld('Il listino del fornitore è',`<select data-t="s" data-c="iva_inclusa" data-ty="b"><option value="">— da indicare —</option><option value="true" ${s.iva_inclusa===true?'selected':''}>IVA inclusa</option><option value="false" ${s.iva_inclusa===false?'selected':''}>IVA esclusa</option></select>`,cl('s_iva_inclusa'))}
+          ${fld('Aliquota IVA (%)',`<input data-t="s" data-c="iva_pct" data-ty="n" value="${esc(s.iva_pct)}" inputmode="decimal">`,cl('s_iva_pct'))}
+          ${fld('Giorni minimi',`<input data-t="s" data-c="giorni_minimi" data-ty="n" value="${esc(s.giorni_minimi)}" inputmode="numeric">`)}
+        </div>
+        ${EDP[s.id]?tabEdit():`<div style="overflow-x:auto;margin-top:18px"><table class="t"><thead><tr><th>Periodo</th>${soloDate?'':'<th>Date</th>'}<th class="r">Prezzo giorno</th>${hasAlt?`<th class="r">${esc(nomeAlt)} · giorno</th>`:''}${hasSett?'<th class="r">Prezzo settimana</th>':''}${hasSettAlt?`<th class="r">${esc(nomeAlt)} · settimana</th>`:''}</tr></thead>
+        <tbody>${fasce.map(f=>`<tr><td><b>${esc(soloDate?dateStr(f):f.etichetta)}</b></td>${soloDate?'':`<td>${esc(dateStr(f))}</td>`}<td class="r">${cella(f.prezzo)}</td>${hasAlt?`<td class="r">${cella(f.prezzo_alternativo)}</td>`:''}${hasSett?`<td class="r">${cella(f.prezzo_settimana)}</td>`:''}${hasSettAlt?`<td class="r">${cella(f.prezzo_settimana_alternativo)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+        <p class="small" style="margin:8px 0 0">Sotto ogni prezzo: imponibile + IVA.</p>`}
+        ${tAlt?`<h3>Tariffa alternativa</h3>
+        <p class="small" style="margin-top:-6px">Serve al motore di ricerca e allo strumento offerte: il prezzo «${esc(nomeAlt)}» si propone solo se si prenota con almeno questi giorni di anticipo. Le condizioni per il cliente sono scritte in «Altre condizioni»; le politiche di cancellazione nella scheda del gestore.</p>
+        <div class="g3">
+          ${fld('Nome della tariffa',`<input data-t="tar" data-id="${tAlt.id}" data-c="nome" value="${esc(tAlt.nome)}">`)}
+          ${fld('Prenotabile almeno (giorni prima)',`<input data-t="tar" data-id="${tAlt.id}" data-c="anticipo_min_giorni" data-ty="n" value="${esc(tAlt.anticipo_min_giorni)}" inputmode="numeric">`,vuoto(tAlt.anticipo_min_giorni)?'warn':'')}
+        </div>`:''}`:'<p class="mut">Nessun listino caricato per questa barca.</p>'}
+      </section>
+
+      <section class="card" id="s-cond"><div class="ch"><h2>Condizioni di noleggio</h2><span class="note">Pubblicate sotto il listino prezzi, sul sito e nel PDF</span></div>
+        ${s?`<div class="g2">
+          ${fld('Pagamento',`<input data-t="s" data-c="condizioni_pagamento" list="pagl" value="${esc(s.condizioni_pagamento)}" placeholder="Vuoto = standard DCI: 50% alla prenotazione, 50% ed extra all'imbarco"><datalist id="pagl">${PAG.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`)}
+          ${fld('Ore extra',`<input data-t="s" data-c="ore_extra" value="${esc(s.ore_extra)}">`)}
+          ${fld('Condizioni per più giorni',`<input data-t="s" data-c="condizioni_piu_giorni" value="${esc(s.condizioni_piu_giorni)}" placeholder="es. APA 30%, cambusa e ormeggi esclusi">`,'full')}
+          ${fld('Altre condizioni (day charter)',`<textarea data-t="s" data-c="condizioni">${esc(s.condizioni)}</textarea>`,'full')}
+        </div>
+        <div class="g2" style="margin-top:14px">${fld('Pernottamento in porto',`<input data-t="s" data-c="pernottamento_testo" value="${esc(s.pernottamento_testo)}" placeholder="es. 1 notte 500 €, 2 notti 700 €, da 5 notti incluso · vuoto = non indicato">`)}${fld('Pernottamento all\'ancora',`<input data-t="s" data-c="pernottamento_ancora_testo" value="${esc(s.pernottamento_ancora_testo)}" placeholder="es. 300 € a notte · vuoto = non indicato">`)}</div>`:'<p class="mut">Si compilano quando c\'è il listino.</p>'}
+      </section>
+
+      <section class="card" id="s-inc"><div class="ch"><h2>Incluso e non incluso</h2><span class="note">Letto dall'AI dalla scheda del fornitore</span></div>
+        ${s?`<datalist id="vcat">${L.voci.map(v=>`<option value="${esc(v.nome_it)}">`).join('')}</datalist><div class="g2">${vociBox(true)}${vociBox(false)}</div>`:'<p class="mut">—</p>'}
+        <hr style="border:none;border-top:1px solid var(--line);margin:20px 0">
+        <h3 style="margin-top:0">Extra</h3>
+        <p class="small">La regola e il listino si impostano nella scheda del gestore <a id="ggo">${esc(gest.nome||'')} →</a> e valgono per tutte le sue barche. Qui si cambia solo un'eccezione per questa barca. Spuntato = solo gli extra del gestore; non spuntato = accetta anche gli extra DCI.</p>
+        <div class="ckrow">${L.catex.filter(c=>c.codice!=='altro').map(c=>`<label class="ck"><input type="checkbox" data-rx="${c.codice}" ${regEx(c.codice)?'checked':''}> ${esc(c.nome_it)} solo del gestore</label>`).join('')}</div>
+        ${extraRows.length?`<table class="t"><thead><tr><th>Categoria</th><th>Listino extra</th><th class="r">Prezzo</th><th>Quando / unità</th><th class="r">Comm.</th></tr></thead><tbody>${extraRows.map(x=>`<tr><td>${esc(catN[x.categoria]||x.categoria||'')}</td><td><b>${esc(x.voce)}</b>${x.o==='barca'?' <span class="small">(solo questa barca)</span>':''}</td><td class="r">${eur(x.prezzo)}</td><td>${esc(x.unita||'')}</td><td class="r">${x.commissione_pct!=null?x.commissione_pct+'%':x.prezzo!=null&&commEx!=null?commEx+'%':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nessun extra nel listino.</p>'}
+      </section>
+
+      <section class="card ${missK.has('_cover')?'red':''}" id="s-foto"><div class="ch"><h2>Foto · ${fs.length} caricate <span class="small" style="font-weight:400">(di solito 15–25)</span></h2>
+        <div class="inl">${propos?`<button class="btn okb" id="fconf">Conferma la serie (${propos})</button>`:''}<button class="btn ghost" disabled title="In arrivo">Scegli dal computer</button><button class="btn ghost" disabled title="In arrivo">Scegli da Drive</button></div></div>
+        ${propos?`<div class="info" style="margin-bottom:14px">${propos} foto proposte, da controllare: trascina per l'ordine, togli con ✕, scegli la copertina con la stellina, poi «Conferma la serie».</div>`:''}
+        <div class="fotos" id="fg">${fs.length?fs.map(f=>`<div class="fo ${f.copertina?'cov':''}" draggable="true" data-id="${f.id}"><img src="foto/${esc(f.percorso_file)}-mini.webp" data-big="foto/${esc(f.percorso_file)}-sito.webp" alt="" loading="lazy" onerror="this.remove()"><span class="nf">foto non visibile da qui</span><button class="st" data-a="cov" title="Copertina">★</button><button class="rm" data-a="via" title="Togli dalla serie">✕</button><span class="cat">${esc(f.categoria||'')}</span></div>`).join(''):`<div class="fo empty covmiss">★ Copertina (manca)</div><div class="fo empty">Esterno</div><div class="fo empty">Interno</div><div class="fo empty">Aerea</div>`}</div>
+        <p class="small" style="margin:12px 0 0">Trascina le foto per cambiare l'ordine; la stellina sceglie la copertina; clic sulla foto per vederla grande. Nelle offerte PDF va solo una selezione (PDF sotto i 3 MB).</p>
+      </section>
+
+      <section class="card" id="s-testi"><div class="ch"><h2>Testi e SEO</h2><div class="seg"><button data-l="es" class="${lang==='es'?'on':''}">Español</button><button data-l="en" class="${lang==='en'?'on':''}">English</button></div></div>
+        ${['es','en'].map(l=>`<div class="g2" data-lang="${l}" ${l===lang?'':'hidden'}>
+          ${fld('Sottotitolo',`<input data-t="ts" data-l="${l}" data-c="sottotitolo" value="${esc(T[l].sottotitolo)}" placeholder="Lo scrive l'AI, tu approvi">`)}
+          ${fld('H1 della pagina',`<input data-t="ts" data-l="${l}" data-c="h1" value="${esc(T[l].h1)}">`)}
+          ${fld('Titolo SEO',`<input data-t="ts" data-l="${l}" data-c="seo_titolo" value="${esc(T[l].seo_titolo)}" placeholder="max 60 caratteri" maxlength="70">`)}
+          ${fld('Parola chiave principale',`<input data-t="ts" data-l="${l}" data-c="seo_keyword" value="${esc(T[l].seo_keyword)}">`)}
+          ${fld('Meta description',`<input data-t="ts" data-l="${l}" data-c="seo_descrizione" value="${esc(T[l].seo_descrizione)}" placeholder="max 155 caratteri" maxlength="170">`)}
+          ${fld('Slug (indirizzo)',`<input data-t="ts" data-l="${l}" data-c="slug" value="${esc(T[l].slug)}" placeholder="se la barca è già sul sito: lo stesso di oggi">`)}
+        </div>`).join('')}
+        <button class="btn ghost" disabled title="In arrivo" style="margin-top:16px">Genera testi ES/EN con AI</button>
+      </section>
+
+      </div><aside class="colr">
+        ${b.stato!=='bozza'&&!BL.length&&!AV.length&&!DC.length?'':`<div class="card"><h2>Da controllare</h2>
+          ${BL.length?`<div class="lab" style="color:var(--red)">Blocca l'approvazione · ${BL.length}</div>${BL.map(x=>`<div class="blk"><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${x[2]==='_anno'?'<button class="btn" id="confanno" style="margin-top:8px">Confermato</button>':''}</div>`).join('')}`:'<p class="small" style="color:var(--ok);font-weight:600">Nessun dato bloccante.</p>'}
+          ${DC.length?`<div class="lab" style="color:#B45309;margin-top:14px">Da completare · ${DC.length}</div>${DC.map(d=>`<div class="av"><div><b>${esc(d.lab)}</b><span>${esc(d.nota||'Campo vuoto: compilalo quando hai il dato.')}</span></div></div>`).join('')}`:''}
+          ${AV.length?`<div class="lab" style="color:#B45309;margin-top:14px">Avvisi · ${AV.length}</div>${AV.map(c=>`<div class="av"><div><b>${esc(c.campo)}</b><span>${esc((c.nota||'').split(' | ')[0])}</span></div><button class="x" data-ign="${c.id}" title="Ignora questo avviso">×</button></div>`).join('')}`:''}
+          <p class="small" style="margin:12px 0 0">«Da completare» resta finché il campo è vuoto, anche dopo l'approvazione. Gli avvisi si chiudono compilando il dato o con la ×.</p></div>`}
+        <div class="card"><h2>Pubblicazione</h2>
+          ${CANALI.map(([k,v])=>k==='offerte_pdf'?`<label class="ck"><input type="checkbox" disabled ${b.stato==='approvata'?'checked':''}> ${v}</label>`:`<label class="ck"><input type="checkbox" data-pub="${k}" ${pubOn[k]?'checked':''} ${b.stato!=='approvata'?'disabled':''}> ${v}</label>`).join('')}
+          <p class="small" style="margin:8px 0 0">${b.stato==='approvata'?'Attiva = sempre nelle offerte e nei PDF. I siti richiedono una copertina confermata.':'Si attiva dopo l\'approvazione.'}</p>
+          <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px" class="small">Stato: <b>${esc(STATI[b.stato])}</b>${b.approvata_il?' dal '+new Date(b.approvata_il).toLocaleDateString('it-IT'):''}
+            <div class="inl" style="margin-top:8px">${b.stato==='approvata'?'<button class="btn sm" id="rbz">Riporta in bozza</button>':''}${b.stato==='archiviata'?'<button class="btn sm" id="ria">Riattiva (bozza)</button>':'<button class="btn sm dan" id="arc">Archivia</button>'}</div></div></div>
+        <div class="card"><h2>Fonte e storico</h2><div class="small" style="overflow-wrap:anywhere">${b.fonte?`Scheda fornitore:<br><span style="color:var(--ink)">${esc(b.fonte)}</span>`:''}${s?.scheda_fonte&&s.scheda_fonte!==b.fonte?`<br>Listino: ${esc(s.scheda_fonte)}`:''}</div>
+          <div class="small" style="margin:12px 0 6px">Ultime modifiche (× = annulla). Si annullano i dati dei campi; foto, conferme, approvazioni e contatti si correggono rifacendo l'azione al contrario.</div>${storicoHtml(sto)}</div>
+      </aside></div>`;
+
+    const reload=()=>ricarica(()=>schedaBarca(id,document.querySelector('.seg .on')?.dataset.l||'es'));
+    /* --- navigazione --- */
+    $('bk').onclick=()=>listaBarche();
+    $('ggo').onclick=()=>schedaGestore(b.gestore_id);
+    document.querySelectorAll('.tabs a').forEach(a=>a.onclick=()=>{document.getElementById(a.dataset.sez).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.tabs a').forEach(x=>x.classList.toggle('on',x===a))});
+    document.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===bt));document.querySelectorAll('[data-lang]').forEach(d=>d.hidden=d.dataset.lang!==bt.dataset.l)});
+
+    /* --- chiusura automatica avvisi --- */
+    const stato={...b,...(s?Object.fromEntries(Object.entries(s).map(([k,v])=>['s_'+k,v])):{}),pin:b.pin_lat};
+    async function chiudiAvvisi(cambiati){
+      let n=0;
+      for(const c of cs){const m=MAPPA_B[c.campo];if(!m)continue;
+        const pieno=k=>k==='_consumo'?consumoOk(stato):k.startsWith('_')?true:!vuoto(stato[k]);
+        const toccato=k=>k==='_consumo'?['consumo_lh','consumo_l_miglio','consumo_metodo'].some(x=>cambiati.has(x)):cambiati.has(k);
+        if(m.some(toccato)&&m.every(pieno)){await q(sb.from('controllo').update({risolto:true,nota:(c.nota||'')+` | Chiuso dal pannello il ${new Date().toLocaleDateString('it-IT')}: dato compilato`}).eq('id',c.id));await log('controllo',c.id,'chiuso_auto',c.campo,true);n++}}
+      return n;
+    }
+    const RICARICA_SE=new Set(['s_anno_listino','s_conferma_anno','cabine','bagni','persone_notte','equipaggio_n','anno_costruzione','consumo_lh','consumo_l_miglio','consumo_metodo','calendario_link','tipo_codice','gestore_id','lunghezza_m','persone_giorno','porto_id','s_iva_inclusa','s_iva_pct','societa_id','conto_id','cantiere_id','modello','nome']);
+
+    /* --- SALVATAGGIO AUTOMATICO campo per campo --- */
+    app().querySelectorAll('[data-t]').forEach(el=>el.addEventListener('change',async()=>{
+      const t=el.dataset.t,c=el.dataset.c;let v;
+      try{v=leggi(el)}catch(e){toast('Valore non valido');el.closest('.f')?.classList.add('miss');return}
+      try{
+        if(t==='b'){if(String(b[c]??'')===String(v??''))return;await q(sb.from('barca').update({[c]:v,aggiornato_il:new Date().toISOString()}).eq('id',id));await log('barca',id,c,b[c],v);b[c]=v;stato[c]=v;segnaSalvato(el);
+          const n=await chiudiAvvisi(new Set([c]));if(n||RICARICA_SE.has(c))return reload();}
+        else if(t==='s'){if(String(s[c]??'')===String(v??''))return;await q(sb.from('stagione_barca').update({[c]:v}).eq('id',s.id));await log('stagione_barca',s.id,c,s[c],v);s[c]=v;stato['s_'+c]=v;segnaSalvato(el);
+          const n=await chiudiAvvisi(new Set(['s_'+c]));if(n||RICARICA_SE.has('s_'+c))return reload();}
+        else if(t==='tar'){const r=tar.find(x=>x.id===el.dataset.id);if(String(r[c]??'')===String(v??''))return;await q(sb.from('tariffa_stagione').update({[c]:v}).eq('id',r.id));await log('tariffa_stagione',r.id,c,r[c],v);r[c]=v;segnaSalvato(el);if(c==='anticipo_min_giorni')return reload()}
+        else if(t==='ts'){const l=el.dataset.l;if(String(T[l][c]??'')===String(v??''))return;await q(sb.from('barca_testo').upsert({barca_id:id,lingua:l,...T[l],[c]:v}));await log('barca_testo',id,c+'_'+l,T[l][c],v);T[l]={...T[l],barca_id:id,lingua:l,[c]:v};segnaSalvato(el)}
+      }catch(e){fail(e)}
+    }));
+    /* --- periodi e prezzi modificabili (19/12) --- */
+    $('edpon')&&($('edpon').onclick=()=>{EDP[s.id]=1;reload()});
+    $('confanno')&&($('confanno').onclick=async()=>{const v=`Confermato da ${U.email} il ${new Date().toLocaleDateString('it-IT')}`;try{await q(sb.from('stagione_barca').update({conferma_anno:v}).eq('id',s.id));await log('stagione_barca',s.id,'conferma_anno',s.conferma_anno,v);toast('Anno del listino confermato');reload()}catch(e){fail(e)}});
+    $('edpoff')&&($('edpoff').onclick=()=>{delete EDP[s.id];reload()});
+    app().querySelectorAll('[data-fp]').forEach(el=>el.addEventListener('change',async()=>{const f=fasce.find(x=>x.id===el.dataset.fp),c=el.dataset.c;let v;
+      try{v=leggi(el)}catch(e){toast('Valore non valido');return}
+      if(c==='prezzo'&&!(v>0)){toast('Il prezzo giorno è obbligatorio');el.value=f.prezzo;return}if(c==='etichetta'&&!v){toast('Il periodo deve avere un nome');el.value=f.etichetta;return}
+      if(String(f[c]??'')===String(v??''))return;
+      try{await q(sb.from('fascia_prezzo').update({[c]:v}).eq('id',f.id));await log('fascia_prezzo',f.id,c,f[c],v);f[c]=v;segnaSalvato(el)}catch(e){fail(e)}}));
+    app().querySelectorAll('[data-fi]').forEach(el=>el.addEventListener('change',async()=>{const x=fasce.flatMap(f=>f.fascia_intervallo||[]).find(i=>i.id===el.dataset.fi),c=el.dataset.c,v=el.value;
+      if(!v||!v.startsWith(anno+'-')){toast(`La data deve essere nel ${anno}`);el.value=x[c];return}const nx={...x,[c]:v};if(nx.al<nx.dal){toast('La data finale è prima di quella iniziale');el.value=x[c];return}
+      try{await q(sb.from('fascia_intervallo').update({[c]:v}).eq('id',x.id));await log('fascia_intervallo',x.id,c,x[c],v);reload()}catch(e){fail(e)}}));
+    app().querySelectorAll('[data-fiadd]').forEach(a=>a.onclick=async()=>{const COPn=copertura(fasce,anno);const primo=COPn.buchi[0];let dal=`${anno}-01-01`,al=`${anno}-01-01`;
+      if(primo){const [p,q2]=primo.split('–');const iso=t=>`${anno}-${t.slice(3,5)}-${t.slice(0,2)}`;dal=iso(p);al=iso(q2||p)}
+      try{const r=await q(sb.from('fascia_intervallo').insert({fascia_id:a.dataset.fiadd,dal,al}).select('id').single());await log('fascia_intervallo',r.id,'aggiunto',null,`${dal} ${al}`);reload()}catch(e){fail(e)}});
+    app().querySelectorAll('[data-fidel]').forEach(bt=>bt.onclick=async()=>{if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='?';bt.title='Clic di nuovo per togliere';bt.style.color='var(--red)';return}
+      const x=fasce.flatMap(f=>f.fascia_intervallo||[]).find(i=>i.id===bt.dataset.fidel);try{await q(sb.from('fascia_intervallo').delete().eq('id',x.id));await log('fascia_intervallo',x.id,'tolto',`${x.dal} ${x.al}`,null);reload()}catch(e){fail(e)}});
+    app().querySelectorAll('[data-fpdel]').forEach(bt=>bt.onclick=async()=>{if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='?';bt.title='Clic di nuovo per togliere il periodo e le sue date';bt.style.color='var(--red)';return}
+      const f=fasce.find(x=>x.id===bt.dataset.fpdel);try{await q(sb.from('fascia_prezzo').delete().eq('id',f.id));await log('fascia_prezzo',f.id,'tolto',`${f.etichetta} ${f.prezzo}`,null);reload()}catch(e){fail(e)}});
+    $('fpn_add')&&($('fpn_add').onclick=async()=>{const et=$('fpn_et').value.trim();let pr;try{pr=leggi($('fpn_pr'))}catch(e){pr=null}
+      if(!et||!(pr>0)){toast('Scrivi il nome del periodo e il prezzo giorno');return}
+      try{const r=await q(sb.from('fascia_prezzo').insert({stagione_id:s.id,etichetta:et,prezzo:pr,ordine:Math.max(0,...fasce.map(f=>f.ordine||0))+1}).select('id').single());await log('fascia_prezzo',r.id,'aggiunto',null,`${et} ${pr}`);reload()}catch(e){fail(e)}});
+    /* stili (scelta multipla) */
+    app().querySelectorAll('[data-stile]').forEach(el=>el.onchange=async()=>{try{const k=el.dataset.stile;
+      if(el.checked)await q(sb.from('barca_stile').insert({barca_id:id,stile_codice:k}));else await q(sb.from('barca_stile').delete().eq('barca_id',id).eq('stile_codice',k));
+      const scelti=[...app().querySelectorAll('[data-stile]:checked')].map(x=>x.dataset.stile);
+      if((b.stile_codice||null)!==(scelti[0]||null))await q(sb.from('barca').update({stile_codice:scelti[0]||null}).eq('id',id));
+      $('stsum').textContent=scelti.map(c=>L.stili.find(x=>x.codice===c)?.nome_es||c).join(' · ')||'— da indicare —';
+      await log('barca_stile',id,'stile',k,el.checked);toast('Salvato')}catch(e){el.checked=!el.checked;fail(e)}});
+    document.addEventListener('click',ev=>{const d=app().querySelector('details.ms');if(d&&d.open&&!d.contains(ev.target))d.open=false});
+    /* posizione, area, uso */
+    app().querySelector('[data-x="pin"]').addEventListener('change',async e=>{const pv=parsePin(e.target.value);if(pv===undefined){toast('Posizione non riconosciuta: incolla il link di Google Maps o «lat, lng»');return}
+      try{await q(sb.from('barca').update({pin_lat:pv[0],pin_lng:pv[1]}).eq('id',id));await log('barca',id,'pin_lat',b.pin_lat,pv[0]);stato.pin=pv[0];segnaSalvato(e.target);if(await chiudiAvvisi(new Set(['pin'])))reload()}catch(err){fail(err)}});
+    app().querySelector('[data-x="area"]').addEventListener('change',async e=>{const a=e.target.value;try{if(area1)await q(sb.from('barca_area').delete().eq('barca_id',id));if(a)await q(sb.from('barca_area').insert({barca_id:id,area_id:Number(a)}));await log('barca_area',id,'area',area1,a);segnaSalvato(e.target)}catch(err){fail(err)}});
+    app().querySelector('[data-x="uso"]').addEventListener('change',async e=>{const u=e.target.value;try{if(uso1)await q(sb.from('barca_uso').delete().eq('barca_id',id));if(u)await q(sb.from('barca_uso').insert({barca_id:id,uso_codice:u}));await log('barca_uso',id,'uso',uso1,u);segnaSalvato(e.target)}catch(err){fail(err)}});
+    /* regole extra (eccezione della barca) */
+    app().querySelectorAll('[data-rx]').forEach(el=>el.onchange=async()=>{try{await q(sb.from('barca_regola_extra').upsert({barca_id:id,categoria:el.dataset.rx,solo_gestore:el.checked}));await log('barca_regola_extra',id,el.dataset.rx,!el.checked,el.checked);await chiudiAvvisi(new Set(['_extra']));toast('Salvato')}catch(e){fail(e)}});
+
+    /* --- commissione --- */
+    async function confermaComm(p){
+      if(!(p>0&&p<50)){toast('Commissione non valida');return}
+      const now=new Date().toISOString();
+      if(rbBase)await q(sb.from('regola_commissione').update({pct:p,confermata:true,confermata_da:U.email,confermata_il:now}).eq('id',rbBase.id));
+      else await q(sb.from('regola_commissione').insert({gestore_id:b.gestore_id,barca_id:id,pct:p,confermata:true,confermata_da:U.email,confermata_il:now,fonte:'Pannello'}));
+      await q(sb.from('controllo').update({risolto:true}).eq('barca_id',id).eq('campo','Commissione').eq('risolto',false));
+      await log('regola_commissione',id,'pct',rbBase?.pct,p);toast('Commissione confermata: '+p+'%');reload();
+    }
+    app().querySelector('[data-x="comm"]').addEventListener('change',e=>{const v=e.target.value.trim();if(v==='')return;confermaComm(Number(v.replace(',','.'))).catch(fail)});
+    $('cconf')&&($('cconf').onclick=()=>confermaComm(Number(rbBase?.pct??commG)).catch(fail));
+    $('peropen').onclick=()=>{$('perrow').hidden=false;$('peropen').parentElement.hidden=true};
+    $('peradd').onclick=async()=>{const p=Number($('per_pct').value.replace(',','.')),da=Number($('per_da').value),a=Number($('per_a').value);if(!(p>0&&p<50)){toast('Percentuale non valida');return}if(a<da){toast('Il mese finale è prima di quello iniziale');return}
+      try{await q(sb.from('regola_commissione').insert({gestore_id:b.gestore_id,barca_id:id,mese_da:da,mese_a:a,pct:p,confermata:true,confermata_da:U.email,confermata_il:new Date().toISOString(),fonte:'Pannello'}));await log('regola_commissione',id,'eccezione periodo',null,`${p}% ${da}-${a}`);toast('Eccezione aggiunta');reload()}catch(e){fail(e)}};
+    document.querySelectorAll('[data-perdel]').forEach(bt=>bt.onclick=async()=>{if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='?';bt.title='Clic di nuovo per togliere';bt.style.color='var(--red)';return}
+      const r=rbPer.find(x=>x.id===bt.dataset.perdel);try{await q(sb.from('regola_commissione').delete().eq('id',r.id));await log('regola_commissione',id,'eccezione tolta',`${r.pct}% ${r.mese_da}-${r.mese_a}`,null);toast('Eccezione tolta');reload()}catch(e){fail(e)}});
+    /* --- conto --- */
+    $('ccambia')&&($('ccambia').onclick=()=>{$('contorow').hidden=false});
+    $('cprinc')&&($('cprinc').onclick=async()=>{try{await q(sb.from('barca').update({conto_id:null,societa_id:null}).eq('id',id));await log('barca',id,'conto_id',b.conto_id,null);toast('Torna al conto principale');reload()}catch(e){fail(e)}});
+
+    /* --- incluso / non incluso: modifica separata, × elimina, + aggiungi, Fatto / Annulla --- */
+    const staged={1:{del:new Set(),add:[]},0:{del:new Set(),add:[]}};
+    document.querySelectorAll('[data-vedit]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.vedit;document.querySelector(`[data-vview="${k}"]`).hidden=true;document.querySelector(`[data-vedt="${k}"]`).hidden=false;bt.hidden=true});
+    document.querySelectorAll('[data-vdel]').forEach(bt=>bt.onclick=()=>{const row=bt.closest('[data-vrow]'),k=bt.closest('[data-vedt]').dataset.vedt;staged[k].del.add(bt.dataset.vdel);row.style.textDecoration='line-through';row.style.opacity=.45;bt.disabled=true});
+    document.querySelectorAll('[data-vadd]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.vadd,inp=document.querySelector(`[data-vnew="${k}"]`),t=inp.value.trim();if(!t)return;staged[k].add.push(t);
+      const d=document.createElement('div');d.className='inl';d.style.cssText='border-bottom:1px solid var(--line);padding:5px 0;color:var(--ok)';d.textContent='+ '+t;inp.parentElement.before(d);inp.value=''});
+    document.querySelectorAll('[data-vno]').forEach(bt=>bt.onclick=()=>reload());
+    document.querySelectorAll('[data-vok]').forEach(bt=>bt.onclick=async()=>{const k=bt.dataset.vok,inc=k==='1',st_=staged[k];
+      try{for(const vid of st_.del){const v=voci.find(x=>x.id===vid);await q(sb.from('voce_stagione').delete().eq('id',vid));await log('voce_stagione',s.id,'voce eliminata',v?.voce,null)}
+        let ord=Math.max(0,...voci.map(v=>v.ordine||0));
+        for(const t of st_.add){const c=L.voci.find(v=>v.nome_it.toLowerCase()===t.toLowerCase());
+          await q(sb.from('voce_stagione').insert({stagione_id:s.id,voce:c?c.nome_it:t,voce_es:c?.nome_es||null,voce_en:c?.nome_en||null,voce_codice:c?.codice||null,inclusa:inc,ordine:++ord}));await log('voce_stagione',s.id,'voce aggiunta',null,t)}
+        if(st_.del.size||st_.add.length){await chiudiAvvisi(new Set(['_voci']));toast('Salvato')}reload()}catch(e){fail(e)}});
+
+    /* --- stato --- */
+    const setStato=async(nuovo,ext={})=>{try{await q(sb.from('barca').update({stato:nuovo,aggiornato_il:new Date().toISOString(),...ext}).eq('id',id));if(nuovo!=='approvata'){for(const p of pub.filter(p=>p.attivo&&p.canale!=='offerte_pdf'))await q(sb.from('pubblicazione').update({attivo:false}).eq('barca_id',id).eq('canale',p.canale))}else await q(sb.from('pubblicazione').upsert({barca_id:id,canale:'offerte_pdf',attivo:true}));await log('barca',id,'stato',b.stato,nuovo);toast('Stato: '+STATI[nuovo]);reload()}catch(e){fail(e)}};
+    $('ap')&&($('ap').onclick=()=>{const na=DC.length+AV.length;if(na&&!confirm(na===1?'Resta 1 dato da completare o avviso aperto. Approvi lo stesso?':'Restano '+na+' dati da completare o avvisi aperti. Approvi lo stesso?'))return;setStato('approvata',{approvata_il:new Date().toISOString(),approvata_da:U.email})});
+    $('rbz')&&($('rbz').onclick=()=>setStato('bozza'));
+    $('ria')&&($('ria').onclick=()=>setStato('bozza'));
+    $('arc')&&($('arc').onclick=e=>{const bt=e.target;if(bt.dataset.ok!=='1'){bt.dataset.ok='1';bt.textContent='Confermi? Clic di nuovo';return}setStato('archiviata')});
+    /* --- pubblicazione --- */
+    document.querySelectorAll('[data-pub]').forEach(el=>el.onchange=async()=>{const k=el.dataset.pub,v=el.checked;
+      if(v&&!coverConf){el.checked=false;toast('Per i siti serve una copertina confermata: conferma prima le foto.');return}
+      try{await q(sb.from('pubblicazione').upsert({barca_id:id,canale:k,attivo:v}));await log('pubblicazione',id,k,!v,v);toast(v?'Segnata per '+k:'Tolta da '+k)}catch(e){el.checked=!v;fail(e)}});
+    /* --- avvisi: × --- */
+    document.querySelectorAll('[data-ign]').forEach(bt=>bt.onclick=async()=>{const c=AV.find(x=>x.id===bt.dataset.ign);try{await q(sb.from('controllo').update({ignorato:true,nota:(c.nota||'')+` | Ignorato da ${U.email} il ${new Date().toLocaleDateString('it-IT')}`}).eq('id',c.id));await log('controllo',c.id,'ignorato',false,true);toast('Avviso ignorato');reload()}catch(e){fail(e)}});
+    legaAnnulla(sto,reload);
+    /* --- foto (salvataggio immediato) --- */
+    const fg=$('fg');let dragId=null;
+    fg.querySelectorAll('.fo[data-id]').forEach(d=>{
+      d.querySelector('img')?.addEventListener('click',ev=>{$('zimg').src=ev.target.dataset.big;$('zoom').style.display='flex'});
+      d.addEventListener('dragstart',()=>{dragId=d.dataset.id;d.classList.add('drag')});
+      d.addEventListener('dragend',()=>{d.classList.remove('drag');fg.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+      d.addEventListener('dragover',ev=>{ev.preventDefault();d.classList.add('over')});
+      d.addEventListener('dragleave',()=>d.classList.remove('over'));
+      d.addEventListener('drop',async ev=>{ev.preventDefault();d.classList.remove('over');if(!dragId||dragId===d.dataset.id)return;
+        const ids_=fs.map(f=>f.id),from=ids_.indexOf(dragId),to=ids_.indexOf(d.dataset.id);ids_.splice(to,0,ids_.splice(from,1)[0]);
+        try{for(let i=0;i<ids_.length;i++){const f=fs.find(x=>x.id===ids_[i]);if(f.ordine!==i+1)await q(sb.from('foto').update({ordine:i+1}).eq('id',f.id))}await log('foto',id,'ordine',null,null);reload()}catch(e){fail(e)}});
+      d.querySelectorAll('button').forEach(bt=>bt.onclick=async ev=>{ev.stopPropagation();const f=fs.find(x=>x.id===d.dataset.id);try{
+        if(bt.dataset.a==='cov'){await q(sb.from('foto').update({copertina:false}).eq('barca_id',id).neq('id',f.id));await q(sb.from('foto').update({copertina:true}).eq('id',f.id));await chiudiAvvisi(new Set(['_cover']))}
+        else{await q(sb.from('foto').update({stato:'archiviata',copertina:false}).eq('id',f.id))}
+        await log('foto',f.id,bt.dataset.a==='cov'?'copertina':'tolta',null,null);reload()}catch(e){fail(e)}});
+    });
+    $('fconf')&&($('fconf').onclick=async()=>{if(!cover){toast('Scegli prima la copertina con la stellina.');return}try{await q(sb.from('foto').update({stato:'confermata'}).eq('barca_id',id).eq('stato','proposta'));await log('foto',id,'conferma_serie',null,propos);toast('Serie confermata');reload()}catch(e){fail(e)}});
+  }catch(e){fail(e)}
+}
+
+/* ================= ELENCO GESTORI ================= */
+async function listaGestori(){
+  navOn('gestori');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{const [gs,cs,ct,bs]=await Promise.all([q(sb.from('gestore').select('id,nome,ragione_sociale,tipo,commissione_pct,calendario_sistema,approvato_il').order('nome')),q(sb.from('controllo').select('gestore_id').not('gestore_id','is',null).eq('risolto',false).eq('ignorato',false)),q(sb.from('gestore_contatto').select('gestore_id,ruolo')),q(sb.from('barca').select('gestore_id,stato'))]);
+    const n=(arr,id,f=()=>true)=>arr.filter(x=>x.gestore_id===id&&f(x)).length;
+    app().innerHTML=`<div class="head"><div><h1>Gestori</h1><div class="mut" style="margin-top:4px">${gs.length} gestori · uso interno: mai visibili a clienti, agenzie o siti</div></div></div>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th>Gestore</th><th>Ragione sociale</th><th>Comm.</th><th>Calendario</th><th>Barche</th><th>Booking manager</th><th>Stato</th></tr></thead><tbody>${gs.map(g=>{const oc=n(cs,g.id),bk=n(ct,g.id,c=>['prenotazioni','disponibilita'].includes(c.ruolo));return `<tr data-id="${g.id}"><td><a><b>${esc(g.nome)}</b></a>${oc?`<div class="oc">${oc} controlli aperti</div>`:''}</td><td>${esc(g.ragione_sociale||'')}</td><td>${g.commissione_pct??'—'}%</td><td>${esc(g.calendario_sistema||'')||'<span style="color:#B45309">da indicare</span>'}</td><td>${n(bs,g.id)}</td><td>${bk?'✓':'<span style="color:var(--red)">da compilare</span>'}</td><td>${g.approvato_il?'<span class="pill ok">Approvato</span>':'<span class="pill">Da approvare</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+    document.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>schedaGestore(r.dataset.id));
+  }catch(e){fail(e)}
+}
+
+/* ================= SCHEDA GESTORE ================= */
+async function schedaGestore(id){
+  navOn('gestori');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{const [gg,ct,soc,con,cs,rc,bs,rex,exg,doc]=await Promise.all([q(sb.from('gestore').select('*').eq('id',id)),q(sb.from('gestore_contatto').select('*').eq('gestore_id',id)),q(sb.from('gestore_societa').select('*').eq('gestore_id',id).order('principale',{ascending:false})),q(sb.from('gestore_conto').select('*').eq('gestore_id',id)),q(sb.from('controllo').select('*').eq('gestore_id',id).eq('risolto',false).eq('ignorato',false)),q(sb.from('regola_commissione').select('*').eq('gestore_id',id)),q(sb.from('barca').select('id,nome,stato').eq('gestore_id',id).order('nome')),q(sb.from('gestore_regola_extra').select('*').eq('gestore_id',id)),q(sb.from('extra_gestore').select('*').eq('gestore_id',id).order('ordine')),q(sb.from('gestore_documento').select('*').eq('gestore_id',id))]);
+    const sto=await q(sb.from('storico_modifica').select('id,quando,agente_ai,campo,fonte,tabella,record_id,prima,dopo').in('record_id',[id,...con.map(c=>c.id)]).order('quando',{ascending:false}).limit(8));
+    const g=gg[0],booking=ct.filter(c=>['prenotazioni','disponibilita'].includes(c.ruolo));
+    /* rossi e arancioni del gestore (17/12): calcolati dai dati, come nella barca */
+    const rgG=rc.find(r=>!r.barca_id&&!r.barca_nome_atteso&&!r.mese_da&&r.tipo_noleggio!=='settimana');
+    const comG=rgG?.pct??g.commissione_pct,csett=rc.find(r=>!r.barca_id&&!r.barca_nome_atteso&&!r.mese_da&&r.tipo_noleggio==='settimana');
+    const fatt=ct.filter(c=>c.ruolo==='fatturazione'),princ=con.find(c=>c.principale)||(con.length===1?con[0]:null),accordo=doc.find(d=>d.tipo==='accordo');
+    const ROSSI=[['Ragione sociale','ragione_sociale',vuoto(g.ragione_sociale)],['Commissione','commissione_pct',vuoto(comG)],['Booking manager','_booking',!booking.length]].filter(x=>x[2]);
+    const ARANC_G=[['CIF / NIF','cif',vuoto(g.cif)],['Conto principale','_conto',!princ],['Calendario','calendario_sistema',vuoto(g.calendario_sistema)],['Contatto fatturazione','_fatt',!fatt.length]].filter(x=>x[2]);
+    const kG=new Set([...ROSSI,...ARANC_G].map(x=>x[1]));
+    const notaG=k=>cs.filter(c=>(MAPPA_G[c.campo]||[]).includes(k)).map(c=>(c.nota||'').split(' | ')[0]).filter(Boolean).join(' · ');
+    const BLG=cs.filter(c=>c.bloccante&&!(MAPPA_G[c.campo]||[]).some(k=>kG.has(k))),AVG=cs.filter(c=>!c.bloccante&&!(MAPPA_G[c.campo]||[]).some(k=>kG.has(k)));
+    const missG=new Set(ROSSI.map(x=>x[1])),warnK=new Set(ARANC_G.map(x=>x[1]));
+    const cl=k=>missG.has(k)?'miss':warnK.has(k)?'warn':'';
+    const nRossi=ROSSI.length+BLG.length;
+    const catN=Object.fromEntries(L.catex.map(c=>[c.codice,c.nome_it]));
+    const sez=[['g-dati','Dati e pagamenti'],['g-cont','Contatti'],['g-cond','Condizioni'],['g-extra','Extra'],['g-disp','Disponibilità'],['g-ai','Lettura AI e documenti']];
+    const ecc=r=>(r.barca_id||r.barca_nome_atteso||r.mese_da)&&r.tipo_noleggio!=='settimana'&&!(r.barca_id&&!r.mese_da&&Number(r.pct)===Number(comG));
+    const G=(k,lab,ty='t',ph='',cls='')=>fld(lab,`<input data-k="${k}" ${ty==='n'?'data-ty="n" inputmode="decimal"':''} value="${esc(g[k])}" placeholder="${esc(ph)}">`,cls||cl(k));
+    const ruoloRow=(c)=>`<tr><td><b>${esc(RUOLI[c.ruolo]||c.ruolo)}</b><div class="small">${esc(RUOLI_SUB[c.ruolo]||'')}</div></td><td>${esc(c.nome||'')}</td><td>${esc(c.telefono||'')}${c.whatsapp&&c.whatsapp!==c.telefono?'<br>WA '+esc(c.whatsapp):''}</td><td>${esc(c.email||'')}</td><td>${esc((c.lingua||'').toUpperCase())}</td><td>${esc({whatsapp:'WhatsApp',email:'Email',telefono:'Telefono'}[c.canale]||c.canale||'')}</td><td><button class="x" data-del="${c.id}" title="Elimina contatto">×</button></td></tr>`;
+    const ci='height:38px;border:1px solid var(--in);border-radius:8px;padding:0 8px;width:100%';
+    app().innerHTML=`<div class="head"><div style="display:flex;flex-direction:column;gap:6px"><a id="bk" style="font-size:13px;font-weight:500">← Gestori</a>
+        <div class="inl" style="gap:12px"><h1>${esc(g.nome)}</h1><span class="pill" style="background:#E4EEF6;color:var(--pri)">${esc({societa_charter:'Società charter',armatore_privato:'Armatore privato',broker:'Broker',dci:'DCI (barca propria)'}[g.tipo]||g.tipo||'')}</span><span class="mut">Uso interno: mai visibile a clienti, agenzie o siti</span></div></div>
+      <div class="inl" style="gap:10px;align-items:center">${g.approvato_il?`<span class="pill ok">Approvato il ${new Date(g.approvato_il).toLocaleDateString('it-IT')}</span>`:`<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><button class="btn pri" id="gap" ${nRossi?'disabled':''}>Approva gestore</button>${nRossi?`<span style="font-size:12px;color:var(--red)">${nRossi===1?'manca 1 dato bloccante':'mancano '+nRossi+' dati bloccanti'}</span>`:''}</div>`}</div></div>
+      <nav class="tabs">${sez.map(([k,v],i)=>`<a data-sez="${k}" class="${i?'':'on'}">${v}</a>`).join('')}<span class="small" style="margin-left:auto;align-self:center">Ogni campo si salva da solo quando passi al successivo.</span></nav>
+      <div class="cols"><div class="colm">
+      <section class="card" id="g-dati"><div class="ch"><h2>Dati fiscali e pagamenti</h2></div>
+        <div class="g3">
+          ${G('nome','Nome commerciale')}${G('ragione_sociale','Ragione sociale (principale)','t','',cl('ragione_sociale'))}
+          ${fld('Tipo',`<select data-k="tipo">${opt([['societa_charter','Società charter'],['armatore_privato','Armatore privato'],['broker','Broker'],['dci','DCI (barca propria)']],g.tipo)}</select>`)}
+          ${G('cif','CIF / NIF','t','',cl('cif'))}${G('indirizzo_fiscale','Indirizzo fiscale')}
+          ${fld('Regime IVA',`<select data-k="regime_iva">${opt([['spagna','Spagna (21%)'],['ue','Intracomunitario UE'],['extra_ue','Fuori UE']],g.regime_iva)}</select>`)}
+        </div>
+        <h3>Società e conti per i pagamenti</h3>
+        <table class="t"><thead><tr><th>Principale</th><th>Società</th><th>IBAN</th><th>Banca</th><th>Conferma</th></tr></thead><tbody>
+        ${con.map(c=>{const so=soc.find(x=>x.id===c.societa_id);return `<tr><td><input type="radio" name="princ" data-princ="${c.id}" ${c.principale?'checked':''} title="Conto usato in automatico per tutte le barche"></td><td>${esc(so?.ragione_sociale||g.ragione_sociale||'')}<div class="small">${esc(so?.cif||g.cif||'')}</div></td><td style="white-space:nowrap">${esc(c.iban)}</td><td>${esc(c.banca||'')}</td><td>${c.verificato_telefono?`<span class="pill ok">✓ confermato${c.verificato_il?' '+new Date(c.verificato_il).toLocaleDateString('it-IT'):''}</span>${c.verificato_da?`<div class="small">${esc(c.verificato_da)}</div>`:''}`:`<button class="btn sm out" data-iban="${c.id}">Confermato per telefono</button>`}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nessun conto registrato.</td></tr>'}
+        ${soc.filter(s=>!con.some(c=>c.societa_id===s.id)).map(s=>`<tr><td></td><td>${esc(s.ragione_sociale)}<div class="small">${esc(s.cif||'')}</div></td><td colspan="3" class="mut">nessun conto</td></tr>`).join('')}</tbody></table>
+        <p class="small" style="margin:10px 0 0">Il conto <b>principale</b> si usa in automatico per tutte le barche del gestore; nella scheda di una barca si cambia solo per le eccezioni. Un conto che paghi da anni è già verificato; la telefonata serve per IBAN nuovi o cambiati. Nuove società o conti: mandali a Claude.</p>
+      </section>
+      <section class="card" id="g-cont"><div class="ch"><h2>Contatti per ruolo</h2><span class="note">L'agente scriverà a chi serve, sul canale preferito</span></div>
+        <div style="overflow-x:auto"><table class="t"><thead><tr><th>Ruolo</th><th>Nome</th><th>Telefono / WhatsApp</th><th>Email</th><th>Lingua</th><th>Canale</th><th></th></tr></thead><tbody>
+          ${booking.length?'':`<tr data-ncfix="prenotazioni" style="cursor:pointer"><td><b>Booking manager</b><div class="small">disponibilità, prenotazioni, listini</div></td><td colspan="6" style="color:var(--red)">da compilare: clicca qui</td></tr>`}
+          ${fatt.length?'':`<tr data-ncfix="fatturazione" style="cursor:pointer"><td><b>Fatturazione</b><div class="small">richiesta fatture, pagamenti</div></td><td colspan="6" style="color:#B45309">da compilare: clicca qui</td></tr>`}
+          ${ct.slice().sort((a,b)=>(['prenotazioni','disponibilita'].includes(a.ruolo)?0:1)-(['prenotazioni','disponibilita'].includes(b.ruolo)?0:1)).map(ruoloRow).join('')}
+          <tr id="ncrow" hidden><td><select id="nc_ruolo" style="${ci}"><option value="prenotazioni">Booking manager</option><option value="fatturazione">Fatturazione</option><option value="operativo">Base / imbarchi</option><option value="emergenze">Emergenze</option><option value="altro">Altro</option></select></td>
+            <td><input id="nc_nome" style="${ci}" placeholder="Nome"></td><td><input id="nc_tel" style="${ci}" placeholder="+34…" inputmode="tel"></td><td><input id="nc_mail" style="${ci}" type="email" placeholder="email"></td>
+            <td><select id="nc_lin" style="${ci}"><option value="es">ES</option><option value="en">EN</option><option value="it">IT</option></select></td><td><select id="nc_can" style="${ci}"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="telefono">Telefono</option></select></td><td><button class="btn sm pri" id="ncadd">Aggiungi</button></td></tr>
+        </tbody></table></div>
+        <button class="btn sm" id="ncopen" style="margin-top:14px">+ Aggiungi altro contatto</button>
+      </section>
+      <section class="card" id="g-cond"><div class="ch"><h2>Condizioni commerciali</h2></div>
+        <div class="g3">
+          ${G('commissione_pct','Commissione DCI sul noleggio (%)','n','',cl('commissione_pct'))}${fld('Commissione sulla settimana (%)',`<input data-x="csett" inputmode="decimal" value="${esc(csett?.pct??'')}" placeholder="vuoto = come il giorno">`)}${G('commissione_extra_pct','Commissione sugli extra (%)','n')}
+          ${G('capitano_escluso_eur','Capitano escluso dalla commissione (€ al giorno)','n','vuoto = commissione su tutto il prezzo')}
+          ${fld('Cancellazione e maltempo (ES)',`<textarea data-k="cancellazione_es" placeholder="Política de cancelación del gestor">${esc(g.cancellazione_es)}</textarea>`)}
+          ${fld('Cancellation and bad weather (EN)',`<textarea data-k="cancellazione_en" placeholder="Operator's cancellation policy">${esc(g.cancellazione_en)}</textarea>`,'span2')}
+        </div>
+        <h3>Commissioni diverse da quella del gestore</h3>
+        ${rc.filter(ecc).length?`<table class="t"><thead><tr><th>Barca</th><th>Periodo</th><th class="r">%</th><th>Stato</th></tr></thead><tbody>${rc.filter(ecc).map(r=>`<tr><td>${esc(r.barca_id?(bs.find(b=>b.id===r.barca_id)?.nome||'barca'):r.barca_nome_atteso||'tutte')}</td><td>${r.mese_da?`da ${MESI[r.mese_da-1]} a ${MESI[r.mese_a-1]}`:'tutta la stagione'}</td><td class="r">${r.pct}%</td><td>${r.confermata?'<span class="pill ok">confermata</span>':'<span class="pill warn">da confermare</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nessuna: vale la commissione del gestore per tutte le barche.</p>'}
+        <p class="small" style="margin:10px 0 0">La commissione di ogni barca, e le eccezioni per periodo, si confermano nella scheda della barca.</p>
+      </section>
+      <section class="card" id="g-extra"><div class="ch"><h2>Extra</h2></div>
+        <p class="small">Vale per tutte le barche di ${esc(g.nome)} (una barca può avere un'eccezione nella sua scheda). Spuntato = solo gli extra del gestore (si usa il suo listino); non spuntato = accetta anche gli extra DCI.</p>
+        <div class="ckrow">${L.catex.filter(c=>c.codice!=='altro').map(c=>`<label class="ck"><input type="checkbox" data-rx="${c.codice}" ${rex.find(x=>x.categoria===c.codice)?.solo_gestore?'checked':''}> ${esc(c.nome_it)} solo del gestore</label>`).join('')}</div>
+        <h3>Listino extra del gestore <span class="small" style="font-weight:400">(vale per tutte le sue barche; gli extra di una sola barca sono nella sua scheda)</span></h3>
+        <table class="t"><thead><tr><th>Categoria</th><th>Extra</th><th class="r">Prezzo</th><th>IVA</th><th>Quando / unità</th><th class="r">Comm.</th><th></th></tr></thead><tbody>${exg.map(x=>`<tr><td>${esc(catN[x.categoria]||x.categoria||'')}</td><td><b>${esc(x.voce)}</b></td><td class="r">${eur(x.prezzo)}</td><td>${x.iva_inclusa===false?'+ IVA':x.iva_inclusa?'inclusa':''}</td><td>${esc(x.unita||'')}</td><td class="r">${x.commissione_pct!=null?x.commissione_pct+'%':g.commissione_extra_pct!=null?g.commissione_extra_pct+'%':''}</td><td><button class="x" data-exdel="${x.id}" title="Elimina">×</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nessun extra nel listino del gestore.</td></tr>'}
+          <tr id="exrow" hidden><td><select id="ex_cat" style="${ci}">${L.catex.map(c=>`<option value="${c.codice}">${esc(c.nome_it)}</option>`).join('')}</select></td><td><input id="ex_voce" style="${ci}" placeholder="es. Delivery fee (ritiro fuori dal porto base)"></td><td><input id="ex_prezzo" style="${ci}" inputmode="decimal" placeholder="€"></td><td><select id="ex_iva" style="${ci}"><option value="">—</option><option value="1">inclusa</option><option value="0">+ IVA</option></select></td><td><input id="ex_unita" style="${ci}" placeholder="es. 1 tripulante"></td><td><input id="ex_comm" style="${ci}" inputmode="decimal" placeholder="vuoto = ${esc(g.commissione_extra_pct??'—')}%; 0 = no"></td><td><button class="btn sm pri" id="exadd">Aggiungi</button></td></tr></tbody></table>
+        <button class="btn sm" id="exopen" style="margin-top:12px">+ Aggiungi extra</button>
+      </section>
+      <section class="card" id="g-disp"><div class="ch"><h2>Disponibilità</h2></div>
+        <div class="g3">
+          ${fld('Calendario',`<select data-k="calendario_sistema">${opt(CAL.concat(g.calendario_sistema&&!CAL.includes(g.calendario_sistema)?[g.calendario_sistema]:[]).map(x=>[x,x]),g.calendario_sistema)}</select>`,cl('calendario_sistema'))}
+          ${G('calendario_link','Pagina del calendario del gestore','t','https://… (il feed di ogni barca sta nella sua scheda)')}
+        </div>
+      </section>
+      <section class="card" id="g-ai"><div class="ch"><h2>AI e documenti</h2><span class="note">Questa scheda la compila l'agente amministrativo (fatture, listini); tu controlli</span></div>
+        <div class="g2">
+          ${fld('Note per l\'AI (facoltative: aiutano, non sono regole)',`<textarea data-k="ricetta">${esc(g.ricetta)}</textarea>`)}
+          ${fld('Fonti del fornitore (una per riga: link o documento)',`<textarea data-k="fonti" placeholder="es. cartella FLEET 2027, Collaboration Agreement, Fuel Consumption Fleet">${esc(g.fonti)}</textarea>`)}
+        </div>
+        
+        ${fld('Note sul rapporto',`<textarea data-k="note" placeholder="Accordi a voce, affidabilità, tempi di risposta, persone di riferimento…">${esc(g.note)}</textarea>`,'','style="margin-top:16px"')}
+      </section>
+      </div><aside class="colr">
+        <div class="card"><h2>Le sue barche · ${bs.length}</h2>${bs.map(b=>`<div class="inl" data-b="${b.id}" style="justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:8px;cursor:pointer"><a style="font-weight:600">${esc(b.nome)}</a>${pillStato(b.stato)}</div>`).join('')}</div>
+        ${g.approvato_il&&!nRossi&&!ARANC_G.length&&!AVG.length?'':`<div class="card"><h2>Da controllare</h2>
+          ${nRossi?`<div class="lab" style="color:var(--red)">Blocca l'approvazione · ${nRossi}</div>${ROSSI.map(x=>`<div class="blk"><b>${esc(x[0])}</b><span>${esc(notaG(x[1])||'Da compilare.')}</span></div>`).join('')}${BLG.map(c=>`<div class="blk"><b>${esc(c.campo)}</b><span>${esc((c.nota||'').split(' | ')[0])}</span></div>`).join('')}`:'<p class="small" style="color:var(--ok);font-weight:600">Nessun dato bloccante.</p>'}
+          ${ARANC_G.length?`<div class="lab" style="color:#B45309;margin-top:14px">Da completare · ${ARANC_G.length}</div>${ARANC_G.map(x=>`<div class="av"><div><b>${esc(x[0])}</b><span>${esc(notaG(x[1])||'Campo vuoto: compilalo quando hai il dato.')}</span></div></div>`).join('')}`:''}
+          ${AVG.length?`<div class="lab" style="color:#B45309;margin-top:14px">Avvisi · ${AVG.length}</div>${AVG.map(c=>`<div class="av"><div><b>${esc(c.campo)}</b><span>${esc((c.nota||'').split(' | ')[0])}</span></div><button class="x" data-ign="${c.id}" title="Ignora questo avviso">×</button></div>`).join('')}`:''}
+          <p class="small" style="margin:10px 0 0">«Da completare» resta finché il dato manca, anche dopo l'approvazione. Gli avvisi si chiudono compilando il dato o con la ×.</p></div>`}
+        <div class="card"><h2>Storico</h2><div class="small" style="margin-bottom:6px">Ultime modifiche (× = annulla):</div>${storicoHtml(sto)}</div>
+      </aside></div>`;
+    const reload=()=>ricarica(()=>schedaGestore(id));
+    $('bk').onclick=()=>listaGestori();
+    document.querySelectorAll('[data-b]').forEach(d=>d.onclick=()=>schedaBarca(d.dataset.b));
+    document.querySelectorAll('.tabs a').forEach(a=>a.onclick=()=>{document.getElementById(a.dataset.sez).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.tabs a').forEach(x=>x.classList.toggle('on',x===a))});
+    $('ncopen').onclick=()=>{$('ncrow').hidden=false;$('ncopen').hidden=true;$('nc_nome').focus()};
+    document.querySelectorAll('[data-ncfix]').forEach(r=>r.onclick=()=>{$('ncrow').hidden=false;$('ncopen').hidden=true;$('nc_ruolo').value=r.dataset.ncfix;r.hidden=true;$('nc_nome').focus()});
+    $('exopen').onclick=()=>{$('exrow').hidden=false;$('exopen').hidden=true;$('ex_voce').focus()};
+    $('exadd').onclick=async()=>{const num=v=>v.trim()===''?null:Number(v.trim().replace(',','.'));const r={gestore_id:id,categoria:$('ex_cat').value,voce:$('ex_voce').value.trim(),prezzo:num($('ex_prezzo').value),unita:$('ex_unita').value.trim()||null,iva_inclusa:$('ex_iva').value===''?null:$('ex_iva').value==='1',commissione_pct:num($('ex_comm').value),ordine:exg.length+1};
+      if(!r.voce){toast('Scrivi il nome dell\'extra');return}if([r.prezzo,r.commissione_pct].some(x=>x!=null&&isNaN(x))){toast('Prezzo o commissione non validi');return}
+      try{await q(sb.from('extra_gestore').insert(r));await log('extra_gestore',id,'nuovo extra',null,r.voce);toast('Extra aggiunto');reload()}catch(e){fail(e)}};
+    document.querySelectorAll('[data-exdel]').forEach(b2=>b2.onclick=async()=>{if(b2.dataset.ok!=='1'){b2.dataset.ok='1';b2.textContent='?';b2.title='Clic di nuovo per eliminare';b2.style.color='var(--red)';return}const x=exg.find(e=>e.id===b2.dataset.exdel);try{await q(sb.from('extra_gestore').delete().eq('id',x.id));await log('extra_gestore',id,'extra eliminato',x.voce,null);toast('Extra eliminato');reload()}catch(e){fail(e)}});
+    app().querySelector('[data-x="csett"]').addEventListener('change',async e=>{const v=e.target.value.trim(),p=v===''?null:Number(v.replace(',','.'));if(p!=null&&(isNaN(p)||p<0||p>50)){toast('Percentuale non valida');return}
+      try{if(p==null){if(csett)await q(sb.from('regola_commissione').delete().eq('id',csett.id))}else if(csett)await q(sb.from('regola_commissione').update({pct:p,confermata:true,confermata_da:U.email,confermata_il:new Date().toISOString()}).eq('id',csett.id));else await q(sb.from('regola_commissione').insert({gestore_id:id,tipo_noleggio:'settimana',pct:p,confermata:true,confermata_da:U.email,confermata_il:new Date().toISOString(),fonte:'Pannello'}));
+        await log('regola_commissione',id,'commissione settimana',csett?.pct??null,p);toast('Salvato');reload()}catch(err){fail(err)}});
+    /* salvataggio automatico */
+    app().querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',async()=>{const k=el.dataset.k;let v;try{v=leggi(el)}catch(e){toast('Valore non valido');return}
+      if(String(g[k]??'')===String(v??''))return;
+      try{await q(sb.from('gestore').update({[k]:v,aggiornato_il:new Date().toISOString()}).eq('id',id));await log('gestore',id,k,g[k],v);g[k]=v;segnaSalvato(el);
+        if(k==='commissione_pct'&&rgG&&v!=null)await q(sb.from('regola_commissione').update({pct:v}).eq('id',rgG.id));
+        let n=0;for(const c of cs.filter(c=>!c.bloccante)){const m=MAPPA_G[c.campo];if(m&&m.includes(k)&&!vuoto(v)){await q(sb.from('controllo').update({risolto:true}).eq('id',c.id));await log('controllo',c.id,'chiuso_auto',c.campo,true);n++}}
+        if(n||['nome','ragione_sociale','cif','commissione_pct','calendario_sistema'].includes(k))reload()}catch(e){fail(e)}}));
+    app().querySelectorAll('[data-rx]').forEach(el=>el.onchange=async()=>{const was=!!rex.find(x=>x.categoria===el.dataset.rx)?.solo_gestore;try{await q(sb.from('gestore_regola_extra').upsert({gestore_id:id,categoria:el.dataset.rx,solo_gestore:el.checked}));await log('gestore_regola_extra',id,el.dataset.rx,was,el.checked);toast('Salvato')}catch(e){el.checked=was;fail(e)}});
+    document.querySelectorAll('[data-princ]').forEach(el=>el.onchange=async()=>{const prev=con.find(c=>c.principale);try{await q(sb.from('gestore_conto').update({principale:false}).eq('gestore_id',id).neq('id',el.dataset.princ));await q(sb.from('gestore_conto').update({principale:true}).eq('id',el.dataset.princ));await log('gestore_conto',el.dataset.princ,'principale',prev?.id||null,el.dataset.princ);toast('Conto principale aggiornato');reload()}catch(e){fail(e)}});
+    $('gap')&&($('gap').onclick=async()=>{const na=ARANC_G.length+AVG.length;if(na&&!confirm(na===1?'Resta 1 dato da completare o avviso aperto. Approvi lo stesso?':'Restano '+na+' dati da completare o avvisi aperti. Approvi lo stesso?'))return;try{await q(sb.from('gestore').update({approvato_il:new Date().toISOString(),approvato_da:U.email}).eq('id',id));await log('gestore',id,'approvato',null,true);toast('Gestore approvato');reload()}catch(e){fail(e)}});
+    $('ncadd').onclick=async()=>{const tel=$('nc_tel').value.trim(),can=$('nc_can').value;const r={gestore_id:id,nome:$('nc_nome').value.trim()||null,ruolo:$('nc_ruolo').value,telefono:tel||null,whatsapp:can==='whatsapp'&&tel?tel:null,email:$('nc_mail').value.trim()||null,lingua:$('nc_lin').value,canale:can};
+      if(!r.nome||(!r.telefono&&!r.email)){toast('Servono il nome e almeno un telefono o un\'email');return}
+      try{await q(sb.from('gestore_contatto').insert(r));if(r.ruolo==='prenotazioni')await q(sb.from('controllo').update({risolto:true}).eq('gestore_id',id).eq('campo','Contatto booking').eq('risolto',false));await log('gestore_contatto',id,'nuovo contatto',null,r.nome);toast('Contatto aggiunto');reload()}catch(e){fail(e)}};
+    document.querySelectorAll('[data-del]').forEach(b2=>b2.onclick=async()=>{if(b2.dataset.ok!=='1'){b2.dataset.ok='1';b2.textContent='?';b2.title='Clic di nuovo per eliminare';b2.style.color='var(--red)';return}try{await q(sb.from('gestore_contatto').delete().eq('id',b2.dataset.del));await log('gestore_contatto',b2.dataset.del,'eliminato',null,null);toast('Contatto eliminato');reload()}catch(e){fail(e)}});
+    document.querySelectorAll('[data-iban]').forEach(b2=>b2.onclick=async()=>{if(b2.dataset.ok!=='1'){b2.dataset.ok='1';b2.textContent='Hai telefonato al gestore? Clic per confermare';return}try{const c=con.find(x=>x.id===b2.dataset.iban);await q(sb.from('gestore_conto').update({verificato_telefono:true,verificato_da:U.email,verificato_il:new Date().toISOString()}).eq('id',c.id));await q(sb.from('controllo').update({risolto:true}).eq('gestore_id',id).eq('campo','IBAN da confermare per telefono').ilike('nota','%'+c.iban+'%').eq('risolto',false));await log('gestore_conto',c.id,'verificato_telefono',false,true);toast('IBAN confermato');reload()}catch(e){fail(e)}});
+    document.querySelectorAll('[data-ign]').forEach(bt=>bt.onclick=async()=>{const c=AVG.find(x=>x.id===bt.dataset.ign);try{await q(sb.from('controllo').update({ignorato:true,nota:(c.nota||'')+` | Ignorato da ${U.email} il ${new Date().toLocaleDateString('it-IT')}`}).eq('id',c.id));await log('controllo',c.id,'ignorato',false,true);toast('Avviso ignorato');reload()}catch(e){fail(e)}});
+    legaAnnulla(sto,reload);
+  }catch(e){fail(e)}
+}
+
+sb.auth.getSession().then(({data})=>{if(data.session)start()});
+}
+
+</script>
+</body>
+</html>
