@@ -115,6 +115,7 @@ details.ms .msl{position:absolute;z-index:10;top:46px;left:0;right:0;background:
 <script>
 {
 const URL_='https://rwclbavfvmsnombfqgfe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3Y2xiYXZmdm1zbm9tYmZxZ2ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTI1MDEsImV4cCI6MjExMjI4ODUwMX0.jxqLueePBlnYtzCJJ4lXeT_pu4lv9vMTBbGYscfpDmg';
+const fotoUrl=(f,t)=>{const k=t==='mini'?f.file_mini:f.file_sito;return (k&&!k.startsWith('drive:'))?`${URL_}/storage/v1/object/public/foto/${encodeURI(k)}`:`foto/${encodeURI(f.percorso_file||'')}-${t}.webp`};
 const sb=supabase.createClient(URL_,KEY);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -135,7 +136,8 @@ const CONSUMO_MET=[['l_h','litri / ora'],['l_miglio','litri / miglio']];
 const MAPPA_B={"Commissione":['_comm'],"Società e conto di pagamento":['societa_id','conto_id'],"Posizione d'imbarco":['pin'],"Pontile e posizione d'imbarco":['pontile','pin'],
   "Consumo":['_consumo'],"Persone":['persone_giorno','persone_notte'],"Persone notte":['persone_notte'],"Cabine e bagni":['cabine','bagni'],"Cabine":['cabine'],"Bagni":['bagni'],"Equipaggio":['equipaggio_n'],
   "Anno":['anno_costruzione'],"Anno di costruzione":['anno_costruzione'],"Anno, motori, velocità":['anno_costruzione','motori','velocita_crociera_kn'],"IVA":['s_iva_inclusa','s_iva_pct'],
-  "Foto":['_cover'],"Extra":['_extra'],"Dotazioni e water toys":['_voci']};
+  "Foto":['_cover'],"Extra":['_extra'],"Dotazioni e water toys":['_voci'],
+  "Porto base":['porto_id'],"Marina":['marina_id'],"Lunghezza":['lunghezza_m'],"Larghezza":['larghezza_m'],"Pescaggio":['pescaggio_m'],"Modello":['modello'],"Cantiere":['cantiere_id'],"Motori":['motori'],"Persone giorno":['persone_giorno'],"Tipo":['tipo_codice']};
 const MAPPA_G={"Contatto booking":['_booking'],"Calendario online":['calendario_sistema'],"Società che fattura":['_soc']};
 /* consumo completo = metodo + il valore che serve per quel metodo (17/12) */
 /* 17/12 sera: unità (vuota = litri/ora, il caso normale) + numero di litri; il dettaglio non si usa più */
@@ -452,7 +454,7 @@ async function schedaBarca(id,lang='es'){
       <section class="card ${missK.has('_cover')?'red':''}" id="s-foto"><div class="ch"><h2>Foto · ${fs.length} caricate <span class="small" style="font-weight:400">(di solito 15–25)</span></h2>
         <div class="inl">${propos?`<button class="btn okb" id="fconf">Conferma la serie (${propos})</button>`:''}<button class="btn ghost" disabled title="In arrivo">Scegli dal computer</button><button class="btn ghost" disabled title="In arrivo">Scegli da Drive</button></div></div>
         ${propos?`<div class="info" style="margin-bottom:14px">${propos} foto proposte, da controllare: trascina per l'ordine, togli con ✕, scegli la copertina con la stellina, poi «Conferma la serie».</div>`:''}
-        <div class="fotos" id="fg">${fs.length?fs.map(f=>`<div class="fo ${f.copertina?'cov':''}" draggable="true" data-id="${f.id}"><img src="foto/${esc(f.percorso_file)}-mini.webp" data-big="foto/${esc(f.percorso_file)}-sito.webp" alt="" loading="lazy" onerror="this.remove()"><span class="nf">foto non visibile da qui</span><button class="st" data-a="cov" title="Copertina">★</button><button class="rm" data-a="via" title="Togli dalla serie">✕</button><span class="cat">${esc(f.categoria||'')}</span></div>`).join(''):`<div class="fo empty covmiss">★ Copertina (manca)</div><div class="fo empty">Esterno</div><div class="fo empty">Interno</div><div class="fo empty">Aerea</div>`}</div>
+        <div class="fotos" id="fg">${fs.length?fs.map(f=>`<div class="fo ${f.copertina?'cov':''}" draggable="true" data-id="${f.id}"><img src="${fotoUrl(f,'mini')}" data-big="${fotoUrl(f,'sito')}" alt="" loading="lazy" onerror="this.remove()"><span class="nf">foto non visibile da qui</span><button class="st" data-a="cov" title="Copertina">★</button><button class="rm" data-a="via" title="Togli dalla serie">✕</button><span class="cat">${esc(f.categoria||'')}</span></div>`).join(''):`<div class="fo empty covmiss">★ Copertina (manca)</div><div class="fo empty">Esterno</div><div class="fo empty">Interno</div><div class="fo empty">Aerea</div>`}</div>
         <p class="small" style="margin:12px 0 0">Trascina le foto per cambiare l'ordine; la stellina sceglie la copertina; clic sulla foto per vederla grande. Nelle offerte PDF va solo una selezione (PDF sotto i 3 MB).</p>
       </section>
 
