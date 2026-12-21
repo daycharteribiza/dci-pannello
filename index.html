@@ -115,7 +115,7 @@ details.ms .msl{position:absolute;z-index:10;top:46px;left:0;right:0;background:
 <script>
 {
 const URL_='https://rwclbavfvmsnombfqgfe.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3Y2xiYXZmdm1zbm9tYmZxZ2ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTI1MDEsImV4cCI6MjExMjI4ODUwMX0.jxqLueePBlnYtzCJJ4lXeT_pu4lv9vMTBbGYscfpDmg';
-const fotoUrl=(f,t)=>{const k=t==='mini'?f.file_mini:f.file_sito;return (k&&!k.startsWith('drive:'))?`${URL_}/storage/v1/object/public/foto/${encodeURI(k)}`:`foto/${encodeURI(f.percorso_file||'')}-${t}.webp`};
+const fotoUrl=(f,t)=>{const k=t==='mini'?f.file_mini:f.file_sito;return (k&&!k.startsWith('drive'))?`${URL_}/storage/v1/object/public/foto/${encodeURI(k)}`:`foto/${encodeURI(f.percorso_file||'')}-${t}.webp`};
 const sb=supabase.createClient(URL_,KEY);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,7 +249,7 @@ async function listaBarche(){
     };
     const sel=(id,lab,list,val,all='Tutti')=>fld(lab,`<select id="${id}"><option value="">${all}</option>${list.map(([v,t])=>`<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`);
     app().innerHTML=`<div class="head"><div><h1>Barche</h1><div class="mut" id="lc" style="margin-top:4px"></div></div>
-      <div class="inl"><button class="btn ghost" disabled title="In arrivo">Leggi scheda con AI ▾</button><button class="btn pri" disabled title="In arrivo">+ Nuova barca</button></div></div>
+      <div class="inl"><button class="btn" id="fotocart" title="Scegli la cartella preparata da Claude: carica le foto di tutte le barche in una volta">Carica foto dal computer</button><button class="btn ghost" disabled title="In arrivo">Leggi scheda con AI ▾</button><button class="btn pri" disabled title="In arrivo">+ Nuova barca</button></div></div>
       ${ag.length?`<div class="card" style="background:#FFF8EE;border-color:#F0C98A;margin-bottom:18px"><b>Aggiornamenti da confermare · ${ag.length}</b></div>`:''}
       <div class="card" style="margin-bottom:18px"><div class="filters">
         ${fld('Cerca',`<input id="fq" value="${esc(F.q)}" placeholder="Nome, cantiere, modello…">`)}
@@ -258,6 +258,7 @@ async function listaBarche(){
       </div></div>
       <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr id="lh">${COLS.map(([k,v])=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap">${v}<span class="ar"></span></th>`).join('')}</tr></thead><tbody id="lb"></tbody></table></div>
       <p class="small" style="margin-top:14px">Clic sull'intestazione di una colonna per riordinare. In cima le barche con più lavoro da fare. La ricerca per data, persone e budget sarà nello strumento Offerte.</p>`;
+    $('fotocart').onclick=()=>sceltaCartellaFoto(null,()=>listaBarche());
     $('fq').oninput=e=>{F.q=e.target.value;draw()};
     for(const [i,k] of [['fg','g'],['ft','t'],['fm','m'],['fst','st']])$(i).onchange=e=>{F[k]=e.target.value;draw()};
     $('fck').onchange=e=>{F.ck=e.target.checked;draw()};
@@ -265,6 +266,29 @@ async function listaBarche(){
     draw();
   }catch(e){fail(e)}
 }
+
+/* Caricamento foto da cartella (21/12): la cartella preparata dal programma foto contiene <codice barca>/{manifest.json,sito,pdf,mini}. Un solo gesto per tutte le barche. */
+async function caricaFotoCartella(files,soloCodice){
+  const per={};for(const f of files){const parts=(f.webkitRelativePath||f.name).split('/');const i=parts.findIndex(x=>x==='manifest.json'||['sito','pdf','mini'].includes(x));if(i<1)continue;const cod=parts[i-1],rel=parts.slice(i).join('/');(per[cod]=per[cod]||{})[rel]=f}
+  let cods=Object.keys(per).filter(c=>per[c]['manifest.json']);if(soloCodice)cods=cods.filter(c=>c===soloCodice);
+  if(!cods.length){toast(soloCodice?'Nella cartella non ci sono foto preparate per questa barca.':'Nella cartella non trovo foto preparate (manca manifest.json).');return}
+  const barche=await q(sb.from('barca').select('id,codice,nome').in('codice',cods));const BC=Object.fromEntries(barche.map(b=>[b.codice,b]));
+  const mancano=cods.filter(c=>!BC[c]);let nf=0,nb=0,salt=0;const box=$('msg');
+  for(const cod of cods){const b=BC[cod];if(!b)continue;nb++;
+    const man=JSON.parse(await per[cod]['manifest.json'].text());
+    const gia=await q(sb.from('foto').select('file_sito,copertina').eq('barca_id',b.id).in('stato',['proposta','confermata']));
+    const giaS=new Set(gia.map(x=>x.file_sito)),haCop=gia.some(x=>x.copertina);
+    for(const ft of man.foto||[]){const fs=`${cod}/${ft.file_sito}`;if(giaS.has(fs)){salt++;continue}
+      if(ft.legacy_percorso){for(const k of['file_sito','file_pdf','file_mini']){const fl=per[cod][ft[k]];if(!fl)throw new Error(`${b.nome}: manca il file ${ft[k]}`);box.textContent=`Carico le foto: ${b.nome} (${nf+1})…`;box.style.display='block';const {error}=await sb.storage.from('foto').upload(`${cod}/${ft[k]}`,fl,{upsert:true,contentType:ft[k].endsWith('.jpg')?'image/jpeg':'image/webp',cacheControl:'31536000'});if(error)throw error}
+        await q(sb.from('foto').update({file_sito:fs,file_pdf:`${cod}/${ft.file_pdf}`,file_mini:`${cod}/${ft.file_mini}`}).eq('barca_id',b.id).eq('percorso_file',ft.legacy_percorso));nf++;continue}
+      for(const k of['file_sito','file_pdf','file_mini']){const fl=per[cod][ft[k]];if(!fl)throw new Error(`${b.nome}: manca il file ${ft[k]}`);
+        box.textContent=`Carico le foto: ${b.nome} (${nf+1})…`;box.style.display='block';
+        const {error}=await sb.storage.from('foto').upload(`${cod}/${ft[k]}`,fl,{upsert:true,contentType:fl.type||(ft[k].endsWith('.jpg')?'image/jpeg':'image/webp'),cacheControl:'31536000'});if(error)throw error}
+      await q(sb.from('foto').insert({barca_id:b.id,percorso_file:`${cod}/${ft.file_sito.replace(/\.webp$/,'')}`,categoria:ft.categoria||null,copertina:!!ft.copertina&&!haCop,ordine:ft.ordine,fonte:ft.fonte||man.fonte||null,data_serie:new Date().toISOString().slice(0,10),file_sito:fs,file_pdf:`${cod}/${ft.file_pdf}`,file_mini:`${cod}/${ft.file_mini}`,file_originale:ft.file_originale||null,larghezza_originale:ft.larghezza_originale||null,peso_sito_kb:ft.peso_sito_kb||null,stato:'proposta'}));nf++}
+    await log('foto',b.id,'carica_cartella',null,(man.foto||[]).length)}
+  box.style.display='none';
+  alert(`Foto caricate: ${nf} su ${nb} barche${salt?` (${salt} già presenti, saltate)`:''}.${mancano.length?`\nCartelle senza barca corrispondente: ${mancano.join(', ')}.`:''}\nOra in ogni barca: controlla e «Conferma la serie».`)}
+function sceltaCartellaFoto(soloCodice,poi){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.multiple=true;i.onchange=async()=>{try{await caricaFotoCartella([...i.files],soloCodice);poi&&poi()}catch(e){$('msg').style.display='none';fail(e)}};i.click()}
 
 /* ================= SCHEDA BARCA ================= */
 async function schedaBarca(id,lang='es'){
@@ -335,6 +359,7 @@ async function schedaBarca(id,lang='es'){
     const ARANC=arancBarca(b,{rbBase,tAlt,gest});
     const DC=ARANC.filter(x=>x[2]).map(([lab,k])=>({lab,k,nota:AV.filter(c=>(MAPPA_B[c.campo]||[]).includes(k)).map(c=>(c.nota||'').split(' | ')[0]).filter(t=>t&&!/^Dato importante non trovato/.test(t)).join(' · ')}));
     if(s&&fasce.length&&COP.buchi.length)DC.push({lab:'Giorni senza prezzo in stagione',k:'_buchi',nota:'Tra maggio e ottobre: '+COP.buchi.join(', ')+'. Fuori stagione (gennaio–aprile, novembre–dicembre) si lascia vuoto.'});
+    if(propos&&cover)DC.push({lab:'Serie foto da confermare',k:'_fotoconf',nota:propos+' foto proposte: controllale e premi «Conferma la serie» (serve anche per pubblicare sul sito).'});
     AV=AV.filter(c=>!(MAPPA_B[c.campo]||[]).some(k=>DC.some(d=>d.k===k)));
     for(const [,k] of ARANC)if(!DC.some(d=>d.k===k))warnK.delete(k);
     for(const d of DC){warnK.add(d.k);if(d.k==='_consumo'){for(const k of['consumo_lh','consumo_l_miglio'])warnK.add(k)}}
@@ -452,7 +477,7 @@ async function schedaBarca(id,lang='es'){
       </section>
 
       <section class="card ${missK.has('_cover')?'red':''}" id="s-foto"><div class="ch"><h2>Foto · ${fs.length} caricate <span class="small" style="font-weight:400">(di solito 15–25)</span></h2>
-        <div class="inl">${propos?`<button class="btn okb" id="fconf">Conferma la serie (${propos})</button>`:''}<button class="btn ghost" disabled title="In arrivo">Scegli dal computer</button><button class="btn ghost" disabled title="In arrivo">Scegli da Drive</button></div></div>
+        <div class="inl">${propos?`<button class="btn okb" id="fconf">Conferma la serie (${propos})</button>`:''}<button class="btn ghost" id="fcomp" title="Scegli la cartella preparata da Claude">Scegli dal computer</button><button class="btn ghost" disabled title="In arrivo">Scegli da Drive</button></div></div>
         ${propos?`<div class="info" style="margin-bottom:14px">${propos} foto proposte, da controllare: trascina per l'ordine, togli con ✕, scegli la copertina con la stellina, poi «Conferma la serie».</div>`:''}
         <div class="fotos" id="fg">${fs.length?fs.map(f=>`<div class="fo ${f.copertina?'cov':''}" draggable="true" data-id="${f.id}"><img src="${fotoUrl(f,'mini')}" data-big="${fotoUrl(f,'sito')}" alt="" loading="lazy" onerror="this.remove()"><span class="nf">foto non visibile da qui</span><button class="st" data-a="cov" title="Copertina">★</button><button class="rm" data-a="via" title="Togli dalla serie">✕</button><span class="cat">${esc(f.categoria||'')}</span></div>`).join(''):`<div class="fo empty covmiss">★ Copertina (manca)</div><div class="fo empty">Esterno</div><div class="fo empty">Interno</div><div class="fo empty">Aerea</div>`}</div>
         <p class="small" style="margin:12px 0 0">Trascina le foto per cambiare l'ordine; la stellina sceglie la copertina; clic sulla foto per vederla grande. Nelle offerte PDF va solo una selezione (PDF sotto i 3 MB).</p>
@@ -618,6 +643,7 @@ async function schedaBarca(id,lang='es'){
         else{await q(sb.from('foto').update({stato:'archiviata',copertina:false}).eq('id',f.id))}
         await log('foto',f.id,bt.dataset.a==='cov'?'copertina':'tolta',null,null);reload()}catch(e){fail(e)}});
     });
+    $('fcomp')&&($('fcomp').onclick=()=>sceltaCartellaFoto(b.codice,()=>reload()));
     $('fconf')&&($('fconf').onclick=async()=>{if(!cover){toast('Scegli prima la copertina con la stellina.');return}try{await q(sb.from('foto').update({stato:'confermata'}).eq('barca_id',id).eq('stato','proposta'));await log('foto',id,'conferma_serie',null,propos);toast('Serie confermata');reload()}catch(e){fail(e)}});
   }catch(e){fail(e)}
 }
