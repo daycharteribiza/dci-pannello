@@ -219,13 +219,13 @@ async function listaBarche(){
       q(sb.from('stagione_barca').select('id,barca_id,anno,iva_inclusa,iva_pct,anno_listino,conferma_anno')),
       q(sb.from('fascia_prezzo').select('stagione_id,prezzo,fascia_intervallo(dal,al)')),
       q(sb.from('aggiornamento_proposto').select('id,barca_id,fonte,stato').not('stato','in','(confermato,scartato,applicato)'))]);
-    const [gsx,rcx,tsx,fox]=await Promise.all([q(sb.from('gestore').select('id,calendario_sistema')),q(sb.from('regola_commissione').select('barca_id,mese_da,confermata,tipo_noleggio').not('barca_id','is',null)),
-      q(sb.from('tariffa_stagione').select('stagione_id,nome,anticipo_min_giorni')),q(sb.from('foto').select('barca_id,copertina').eq('copertina',true).in('stato',['proposta','confermata']))]);
+    const [gsx,rcx,tsx,fox,fprop]=await Promise.all([q(sb.from('gestore').select('id,calendario_sistema')),q(sb.from('regola_commissione').select('barca_id,mese_da,confermata,tipo_noleggio').not('barca_id','is',null)),
+      q(sb.from('tariffa_stagione').select('stagione_id,nome,anticipo_min_giorni')),q(sb.from('foto').select('barca_id,copertina').eq('copertina',true).in('stato',['proposta','confermata'])),q(sb.from('foto').select('barca_id').eq('stato','proposta'))]);
     const anno=Math.max(...st.map(s=>s.anno),2027),oc={},pr={};
     const sid={};for(const s of st)if(s.anno===anno)sid[s.id]=s;
     /* controlli calcolati come nella scheda: rossi dai dati, arancioni, avvisi del lettore */
     const ultima={};for(const x of st)if(!ultima[x.barca_id]||x.anno>ultima[x.barca_id].anno)ultima[x.barca_id]=x;
-    const sConF=new Set(fp.map(f=>f.stagione_id)),conCover=new Set(fox.map(f=>f.barca_id));
+    const sConF=new Set(fp.map(f=>f.stagione_id)),conCover=new Set(fox.map(f=>f.barca_id));const fotoDaConf=new Set(fprop.map(f=>f.barca_id));
     for(const b of bs){const sb_=ultima[b.id],tAlt=sb_&&tsx.find(t=>t.stagione_id===sb_.id);
       const rossi=[!b.tipo_codice,!b.gestore_id,vuoto(b.lunghezza_m),vuoto(b.persone_giorno),!b.porto_id,!sb_||!sConF.has(sb_.id)||sb_.iva_inclusa==null,!!(sb_&&sb_.anno_listino&&sb_.anno_listino!==sb_.anno&&!sb_.conferma_anno),!conCover.has(b.id)].filter(Boolean).length;
       const DC=arancBarca(b,{rbBase:rcx.find(r=>r.barca_id===b.id&&!r.mese_da&&r.tipo_noleggio!=='settimana'),tAlt,gest:gsx.find(g=>g.id===b.gestore_id)}).filter(x=>x[2]);
@@ -233,7 +233,7 @@ async function listaBarche(){
       const av=cs.filter(c=>c.barca_id===b.id&&!(MAPPA_B[c.campo]||[]).some(k=>dk.has(k)));
       const bloc=av.filter(c=>c.bloccante&&!(c.campo==='Foto'&&!conCover.has(b.id))).length;
       const fsb=sb_?fp.filter(f=>f.stagione_id===sb_.id):[];const cop=copertura(fsb,sb_?.anno||2027);
-      oc[b.id]={b:rossi+(cop.sovr.length?1:0)+bloc,a:DC.length+(fsb.length&&cop.buchi.length?1:0),n:av.filter(c=>!c.bloccante).length}}
+      oc[b.id]={b:rossi+(cop.sovr.length?1:0)+bloc,a:DC.length+(fsb.length&&cop.buchi.length?1:0)+(fotoDaConf.has(b.id)?1:0),n:av.filter(c=>!c.bloccante).length}}
     for(const f of fp){const s=sid[f.stagione_id];if(!s||f.prezzo==null)continue;const v=s.iva_inclusa===false?f.prezzo*(1+(s.iva_pct??21)/100):Number(f.prezzo);const r=pr[s.barca_id]??=[v,v];r[0]=Math.min(r[0],v);r[1]=Math.max(r[1],v)}
     const nm=(arr,k='codice',lab='nome_es')=>Object.fromEntries(arr.map(x=>[x[k],x[lab]]));
     const TN=nm(L.tipi),CN=nm(L.cantieri,'id','nome'),MN=nm(L.marine,'id','nome'),PN=nm(L.porti,'id','nome'),GN=nm(L.gestori,'id','nome');
