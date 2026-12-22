@@ -491,6 +491,7 @@ async function schedaBarca(id,lang='es'){
         <p class="small" style="margin-top:0">Caratteristiche che la barca ha e che il cliente non paga (tender, piattaforma idraulica, stabilizzatori, jacuzzi, tendalini…). I water toys non sono dotazioni: vanno in Incluso o negli Extra.</p>
         <div id="dotview">${DOT.length?DOT.map(d=>`<span class="pill" style="margin:0 6px 6px 0;display:inline-block">${esc(d.nome_es)}</span>`).join(''):'<span class="mut">Nessuna dotazione indicata dal fornitore.</span>'}</div>
         <div id="dotedt" hidden><div class="ckrow">${L.dotazioni.map(d=>`<label class="ck"><input type="checkbox" data-dot="${esc(d.codice)}" ${DOTS.has(d.codice)?'checked':''}> ${esc(d.nome_es)}</label>`).join('')}</div>
+          <div class="inl" style="margin-top:12px;gap:8px"><input id="dotnew" placeholder="Nuova dotazione, es. Pozzetto in teak" style="height:34px;border:1px solid var(--in);border-radius:8px;padding:0 10px;min-width:260px"><button class="btn sm" id="dotadd">+ Aggiungi all'elenco</button></div>
           <div class="inl" style="margin-top:12px"><button class="btn sm pri" id="dotok">Fatto</button><button class="btn sm" id="dotno">Annulla</button></div></div>
       </section>
 
@@ -700,6 +701,11 @@ async function schedaBarca(id,lang='es'){
     /* --- dotazioni: spunte, Fatto salva le differenze --- */
     $('dotedit')&&($('dotedit').onclick=()=>{$('dotview').hidden=true;$('dotedt').hidden=false;$('dotedit').hidden=true});
     $('dotno')&&($('dotno').onclick=()=>reload());
+    $('dotadd')&&($('dotadd').onclick=async()=>{const t=$('dotnew').value.trim();if(!t){toast('Scrivi il nome della dotazione');return}
+      const cod=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+      if(L.dotazioni.some(d=>d.codice===cod||d.nome_es.toLowerCase()===t.toLowerCase())){toast('C\'è già nell\'elenco');return}
+      try{const r={codice:cod,nome_es:t,nome_en:t,categoria:'comfort',ordine:(L.dotazioni.length+1)*10};await q(sb.from('dotazione').insert(r));L.dotazioni.push(r);
+        await q(sb.from('barca_dotazione').insert({barca_id:id,dotazione_codice:cod,modalita:'inclusa'}));await log('barca_dotazione',id,'dotazione aggiunta',null,cod);toast('Aggiunta all\'elenco e alla barca');reload()}catch(e){fail(e)}});
     $('dotok')&&($('dotok').onclick=async()=>{try{let n=0;
       for(const el of document.querySelectorAll('[data-dot]')){const c=el.dataset.dot;
         if(el.checked&&!DOTS.has(c)){await q(sb.from('barca_dotazione').insert({barca_id:id,dotazione_codice:c,modalita:'inclusa'}));await log('barca_dotazione',id,'dotazione aggiunta',null,c);n++}
