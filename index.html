@@ -176,14 +176,14 @@ $('zoom').onclick=()=>$('zoom').style.display='none';
 async function start(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;U=user;
   try{
-    const [g,t,s,p,c,m,a,u,ce,vc]=await Promise.all([q(sb.from('gestore').select('id,codice,nome').order('nome')),q(sb.from('tipo_barca').select('*').order('ordine')),q(sb.from('stile_barca').select('*').order('ordine')),q(sb.from('porto').select('id,nome').order('nome')),q(sb.from('cantiere').select('id,nome').order('nome')),q(sb.from('marina').select('id,nome,porto_id').order('nome')),q(sb.from('area_navigazione').select('*').order('id')),q(sb.from('uso_barca').select('*')),q(sb.from('categoria_extra').select('*').order('ordine')),q(sb.from('voce_catalogo').select('*').order('ordine'))]);
-    L={gestori:g,tipi:t,stili:s,porti:p,cantieri:c,marine:m,aree:a,usi:u,catex:ce,voci:vc.filter(v=>v.attiva!==false)};
+    const [g,t,s,p,c,m,a,u,ce,vc,dz]=await Promise.all([q(sb.from('gestore').select('id,codice,nome').order('nome')),q(sb.from('tipo_barca').select('*').order('ordine')),q(sb.from('stile_barca').select('*').order('ordine')),q(sb.from('porto').select('id,nome').order('nome')),q(sb.from('cantiere').select('id,nome').order('nome')),q(sb.from('marina').select('id,nome,porto_id').order('nome')),q(sb.from('area_navigazione').select('*').order('id')),q(sb.from('uso_barca').select('*')),q(sb.from('categoria_extra').select('*').order('ordine')),q(sb.from('voce_catalogo').select('*').order('ordine')),q(sb.from('dotazione').select('*').order('ordine'))]);
+    L={gestori:g,tipi:t,stili:s,porti:p,cantieri:c,marine:m,aree:a,usi:u,catex:ce,voci:vc.filter(v=>v.attiva!==false),dotazioni:dz.filter(d=>d.categoria!=='giochi_acqua'||d.codice==='tender')};
   }catch(e){fail(e);$('root').innerHTML='<div class="card login">Il tuo utente non ha ancora il profilo attivo nel database. Avvisa Claude.</div>';return}
   $('root').innerHTML=`<div class="shell"><aside class="side"><div class="brand">Day Charter Ibiza</div><div class="brand2">Gestionale · interno</div>
-    <div class="it on" data-n="barche">⌂&nbsp; Barche</div><div class="it" data-n="gestori">☺&nbsp; Gestori</div>
+    <div class="it on" data-n="barche">⌂&nbsp; Barche</div><div class="it" data-n="gestori">☺&nbsp; Gestori</div><div class="it" data-n="domande">?&nbsp; Da chiedere ai fornitori</div>
     <div class="ph">Prossime fasi</div><div class="fut">Richieste<span>gen</span></div><div class="fut">Offerte<span>feb</span></div><div class="fut">Prenotazioni<span>mar</span></div><div class="fut">Clienti<span>mar</span></div>
     <div class="who">${esc(user.email)}<a id="logout">Esci</a></div></aside><main id="app"></main></div>`;
-  document.querySelectorAll('.side .it').forEach(d=>d.onclick=()=>{nav=d.dataset.n;nav==='barche'?listaBarche():listaGestori()});
+  document.querySelectorAll('.side .it').forEach(d=>d.onclick=()=>{nav=d.dataset.n;nav==='barche'?listaBarche():nav==='domande'?listaDomande():listaGestori()});
   $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
   listaBarche();
 }
@@ -207,7 +207,7 @@ function legaAnnulla(sto,dopo){
 }
 
 /* ================= ELENCO BARCHE ================= */
-let F={q:'',g:'',t:'',m:'',st:'',ck:false,ord:'ctrl',dir:-1};
+let F={q:'',g:'',t:'',m:'',st:'',ck:false,ord:'ctrl',dir:-1,pp:50,pg:0};const SEL=new Set();
 async function listaBarche(){
   navOn('barche');app().innerHTML='<p class="mut">Caricamento…</p>';
   try{
@@ -240,12 +240,17 @@ async function listaBarche(){
     const KEY={barca:barcaTxt,nome:b=>b.nome||'',gestore:b=>GN[b.gestore_id]||'',tipo:b=>TN[b.tipo_codice]||'',lungh:b=>Number(b.lunghezza_m||0),pers:b=>Number(b.persone_giorno||0),marina:b=>MN[b.marina_id]||PN[b.porto_id]||'',prezzo:b=>pr[b.id]?.[0]||0,stato:b=>b.stato,ctrl:tot};
     const COLS=[['barca','Barca'],['nome','Nome'],['gestore','Gestore'],['tipo','Tipo'],['lungh','Lungh.'],['pers','Pers.'],['marina','Marina'],['prezzo','Prezzo/giorno '+anno],['stato','Stato'],['ctrl','Controlli aperti']];
     const draw=()=>{
-      let rows=bs.filter(b=>{const txt=(b.nome+' '+barcaTxt(b)).toLowerCase();return(!F.q||txt.includes(F.q.toLowerCase()))&&(!F.g||b.gestore_id===F.g)&&(!F.t||b.tipo_codice===F.t)&&(!F.m||String(b.marina_id)===F.m)&&(!F.st||b.stato===F.st)&&(!F.ck||tot(b))});
+      let rows=bs.filter(b=>{const txt=(b.nome+' '+barcaTxt(b)).toLowerCase();return(!F.q||txt.includes(F.q.toLowerCase()))&&(!F.g||b.gestore_id===F.g)&&(!F.t||b.tipo_codice===F.t)&&(!F.m||String(b.marina_id)===F.m)&&(F.st?b.stato===F.st:b.stato!=='archiviata')&&(!F.ck||tot(b))});
       const k=KEY[F.ord];rows.sort((a,b)=>{const x=k(a),y=k(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'it'))*F.dir||String(a.nome).localeCompare(String(b.nome),'it')});
-      document.querySelectorAll('#lh th').forEach(th=>th.querySelector('.ar').textContent=th.dataset.k===F.ord?(F.dir>0?' ▲':' ▼'):'');
-      $('lb').innerHTML=rows.map(b=>`<tr data-id="${b.id}"><td><a><b>${esc(barcaTxt(b))||'—'}</b></a></td><td>${esc(b.nome||'')}</td><td>${esc(GN[b.gestore_id]||'')}</td><td>${esc(TN[b.tipo_codice]||'')}</td><td>${b.lunghezza_m?Number(b.lunghezza_m).toLocaleString('it-IT',{minimumFractionDigits:2})+' m':''}</td><td>${b.persone_giorno??''}</td><td>${esc(MN[b.marina_id]||PN[b.porto_id]||'')}</td><td>${pr[b.id]?(Math.round(pr[b.id][0])===Math.round(pr[b.id][1])?eur(Math.round(pr[b.id][0])):Math.round(pr[b.id][0]).toLocaleString('it-IT')+' – '+eur(Math.round(pr[b.id][1]))):''}</td><td>${pillStato(b.stato)}</td><td>${tot(b)?[oc[b.id].b?`<span style="color:var(--red);font-weight:600">${oc[b.id].b} ${oc[b.id].b===1?'rosso':'rossi'}</span>`:'',oc[b.id].a?`<span class="oc">${oc[b.id].a} da completare</span>`:'',oc[b.id].n?`<span class="oc">${oc[b.id].n} avvisi</span>`:''].filter(Boolean).join(' · '):'<span style="color:var(--ok)">ok</span>'}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Nessuna barca con questi filtri.</td></tr>';
+      document.querySelectorAll('#lh th[data-k]').forEach(th=>th.querySelector('.ar').textContent=th.dataset.k===F.ord?(F.dir>0?' ▲':' ▼'):'');
+      VIS=rows;const pp=F.pp||rows.length||1,np=Math.max(1,Math.ceil(rows.length/pp));if(F.pg>=np)F.pg=np-1;const pag=F.pp?rows.slice(F.pg*pp,F.pg*pp+pp):rows;
+      $('lb').innerHTML=pag.map(b=>`<tr data-id="${b.id}"><td class="selc" style="width:34px"><input type="checkbox" data-sel="${b.id}" ${SEL.has(b.id)?'checked':''} aria-label="Seleziona ${esc(b.nome)}"></td><td><a><b>${esc(barcaTxt(b))||'—'}</b></a></td><td>${esc(b.nome||'')}</td><td>${esc(GN[b.gestore_id]||'')}</td><td>${esc(TN[b.tipo_codice]||'')}</td><td>${b.lunghezza_m?Number(b.lunghezza_m).toLocaleString('it-IT',{minimumFractionDigits:2})+' m':''}</td><td>${b.persone_giorno??''}</td><td>${esc(MN[b.marina_id]||PN[b.porto_id]||'')}</td><td>${pr[b.id]?(Math.round(pr[b.id][0])===Math.round(pr[b.id][1])?eur(Math.round(pr[b.id][0])):Math.round(pr[b.id][0]).toLocaleString('it-IT')+' – '+eur(Math.round(pr[b.id][1]))):''}</td><td>${pillStato(b.stato)}</td><td>${tot(b)?[oc[b.id].b?`<span style="color:var(--red);font-weight:600">${oc[b.id].b} ${oc[b.id].b===1?'rosso':'rossi'}</span>`:'',oc[b.id].a?`<span class="oc">${oc[b.id].a} da completare</span>`:'',oc[b.id].n?`<span class="oc">${oc[b.id].n} avvisi</span>`:''].filter(Boolean).join(' · '):'<span style="color:var(--ok)">ok</span>'}</td></tr>`).join('')||'<tr><td colspan="11" class="mut">Nessuna barca con questi filtri.</td></tr>';
+      $('pgi').textContent=rows.length?`${F.pp?F.pg*pp+1:1}–${F.pp?Math.min(rows.length,F.pg*pp+pp):rows.length} di ${rows.length}`:'0 di 0';
+      $('pgp').disabled=F.pg<=0;$('pgn').disabled=F.pg>=np-1;$('selall').checked=pag.length>0&&pag.every(b=>SEL.has(b.id));
+      document.querySelectorAll('[data-sel]').forEach(c=>{c.onclick=e=>e.stopPropagation();c.onchange=()=>{c.checked?SEL.add(c.dataset.sel):SEL.delete(c.dataset.sel);barra()}});
+      barra();
       $('lc').textContent=`${rows.length} barche · stagione ${anno} · prezzi IVA inclusa`;
-      document.querySelectorAll('#lb tr[data-id]').forEach(r=>r.onclick=()=>schedaBarca(r.dataset.id));
+      document.querySelectorAll('#lb tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.selc'))return;schedaBarca(r.dataset.id)});
     };
     const sel=(id,lab,list,val,all='Tutti')=>fld(lab,`<select id="${id}"><option value="">${all}</option>${list.map(([v,t])=>`<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`);
     app().innerHTML=`<div class="head"><div><h1>Barche</h1><div class="mut" id="lc" style="margin-top:4px"></div></div>
@@ -256,13 +261,47 @@ async function listaBarche(){
         ${sel('fg','Gestore',L.gestori.map(g=>[g.id,g.nome]),F.g)}${sel('ft','Tipo',L.tipi.map(t=>[t.codice,t.nome_es]),F.t)}${sel('fm','Marina',L.marine.map(t=>[t.id,t.nome]),F.m,'Tutte')}${sel('fst','Stato',Object.entries(STATI),F.st)}
         <label class="ck span2" style="align-self:end;min-height:42px"><input type="checkbox" id="fck" ${F.ck?'checked':''}> Solo con dati da controllare</label>
       </div></div>
-      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr id="lh">${COLS.map(([k,v])=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap">${v}<span class="ar"></span></th>`).join('')}</tr></thead><tbody id="lb"></tbody></table></div>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr id="lh"><th style="width:34px"><input type="checkbox" id="selall" aria-label="Seleziona tutte le barche della pagina"></th>${COLS.map(([k,v])=>`<th data-k="${k}" style="cursor:pointer;white-space:nowrap">${v}<span class="ar"></span></th>`).join('')}</tr></thead><tbody id="lb"></tbody></table></div>
+      <div class="inl" style="justify-content:flex-end;gap:14px;margin-top:10px;font-size:13px"><label for="pps" class="small">Righe per pagina</label><select id="pps" style="height:32px">${[25,50,100,0].map(n=>`<option value="${n}" ${F.pp===n?'selected':''}>${n||'Tutte'}</option>`).join('')}</select><span id="pgi" class="small"></span><button class="btn sm" id="pgp" aria-label="Pagina precedente">‹</button><button class="btn sm" id="pgn" aria-label="Pagina successiva">›</button></div>
+      <div id="selbar" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#14213D;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25);flex-wrap:wrap;max-width:94vw">
+        <span id="selinfo" style="margin-right:6px;font-weight:600"></span><a id="seltutte" style="color:#9CC3FF;cursor:pointer;margin-right:8px"></a>
+        <button class="btn sm" data-bulk="archivia">Archivia</button><button class="btn sm" data-bulk="ripristina">Ripristina</button><button class="btn sm" data-bulk="foto">Conferma serie foto</button><button class="btn sm" data-bulk="esporta">Esporta</button>
+        <select id="selaltro" style="height:32px;border-radius:8px" aria-label="Altre azioni"><option value="">Altro ▾</option><option value="elimina">Elimina (solo bozze)…</option></select>
+        <button class="x" id="selx" style="color:#fff" aria-label="Deseleziona tutto">×</button></div>
       <p class="small" style="margin-top:14px">Clic sull'intestazione di una colonna per riordinare. In cima le barche con più lavoro da fare. La ricerca per data, persone e budget sarà nello strumento Offerte.</p>`;
     $('fotocart').onclick=()=>sceltaCartellaFoto(null,()=>listaBarche());
     $('fq').oninput=e=>{F.q=e.target.value;draw()};
     for(const [i,k] of [['fg','g'],['ft','t'],['fm','m'],['fst','st']])$(i).onchange=e=>{F[k]=e.target.value;draw()};
     $('fck').onchange=e=>{F.ck=e.target.checked;draw()};
-    document.querySelectorAll('#lh th').forEach(th=>th.onclick=()=>{if(F.ord===th.dataset.k)F.dir*=-1;else{F.ord=th.dataset.k;F.dir=th.dataset.k==='ctrl'?-1:1}draw()});
+    document.querySelectorAll('#lh th[data-k]').forEach(th=>th.onclick=()=>{if(F.ord===th.dataset.k)F.dir*=-1;else{F.ord=th.dataset.k;F.dir=th.dataset.k==='ctrl'?-1:1}draw()});
+    /* selezione multipla e azioni rapide (22/12, riferimento Holded) */
+    let VIS=[];
+    const barra=()=>{const n=SEL.size;$('selbar').hidden=!n;$('selinfo').textContent=`${n} ${n===1?'selezionata':'selezionate'}`;
+      $('seltutte').textContent=VIS.length>n?`Seleziona tutte le ${VIS.length}`:'';};
+    $('selall').onchange=e=>{const pp=F.pp||VIS.length,pag=F.pp?VIS.slice(F.pg*pp,F.pg*pp+pp):VIS;pag.forEach(b=>e.target.checked?SEL.add(b.id):SEL.delete(b.id));draw()};
+    $('seltutte').onclick=()=>{VIS.forEach(b=>SEL.add(b.id));draw()};
+    $('selx').onclick=()=>{SEL.clear();draw()};
+    $('pps').onchange=e=>{F.pp=Number(e.target.value);F.pg=0;draw()};
+    $('pgp').onclick=()=>{F.pg--;draw()};$('pgn').onclick=()=>{F.pg++;draw()};
+    const scelte=()=>bs.filter(b=>SEL.has(b.id));
+    const fine=async(msg)=>{toast(msg);SEL.clear();await listaBarche()};
+    document.querySelectorAll('[data-bulk]').forEach(bt=>bt.onclick=async()=>{const az=bt.dataset.bulk,xs=scelte();if(!xs.length)return;
+      try{
+        if(az==='archivia'){const ok=xs.filter(b=>b.stato!=='archiviata');for(const b of ok){await q(sb.from('barca').update({stato:'archiviata'}).eq('id',b.id));await log('barca',b.id,'stato',b.stato,'archiviata')}return fine(`${ok.length} barche archiviate. Le ritrovi con il filtro Stato → Archiviata.`)}
+        if(az==='ripristina'){const ok=xs.filter(b=>b.stato==='archiviata');for(const b of ok){await q(sb.from('barca').update({stato:'bozza'}).eq('id',b.id));await log('barca',b.id,'stato','archiviata','bozza')}return fine(`${ok.length} barche tornate in bozza.`)}
+        if(az==='foto'){let nb=0,nf=0;for(const b of xs){const fs=await q(sb.from('foto').select('id,copertina,ordine,stato').eq('barca_id',b.id).in('stato',['proposta','confermata']).order('ordine'));const pr=fs.filter(f=>f.stato==='proposta');if(!pr.length)continue;
+            if(!fs.some(f=>f.copertina))await q(sb.from('foto').update({copertina:true}).eq('id',fs[0].id));
+            await q(sb.from('foto').update({stato:'confermata'}).eq('barca_id',b.id).eq('stato','proposta'));await log('foto',b.id,'conferma_serie',null,pr.length);nb++;nf+=pr.length}
+          return fine(nb?`Serie confermate: ${nb} barche, ${nf} foto. Dove mancava, la copertina è la prima foto della serie.`:'Nessuna serie da confermare tra le barche selezionate.')}
+        if(az==='esporta'){const r=[['Barca','Nome','Gestore','Tipo','Lunghezza m','Persone','Marina','Prezzo giorno da','Prezzo giorno a','Stato']].concat(xs.map(b=>[barcaTxt(b),b.nome,GN[b.gestore_id]||'',TN[b.tipo_codice]||'',b.lunghezza_m??'',b.persone_giorno??'',MN[b.marina_id]||PN[b.porto_id]||'',pr[b.id]?Math.round(pr[b.id][0]):'',pr[b.id]?Math.round(pr[b.id][1]):'',STATI[b.stato]||b.stato]));
+          const csv='\ufeff'+r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`barche-${new Date().toISOString().slice(0,10)}.csv`;a.click();return}
+      }catch(e){fail(e)}});
+    $('selaltro').onchange=async e=>{const v=e.target.value;e.target.value='';if(v!=='elimina')return;const xs=scelte().filter(b=>b.stato==='bozza');
+      if(!xs.length){toast('Si possono eliminare solo barche in bozza.');return}
+      if(!confirm(`Eliminare definitivamente ${xs.length} barche in bozza?\n\n${xs.map(b=>'• '+b.nome).join('\n')}\n\nSi cancellano anche prezzi, voci e foto. Non si può annullare (resta solo il backup giornaliero di Supabase, 7 giorni).`))return;
+      try{for(const b of xs){const fs=await q(sb.from('foto').select('file_sito,file_pdf,file_mini').eq('barca_id',b.id));const files=fs.flatMap(f=>[f.file_sito,f.file_pdf,f.file_mini]).filter(k=>k&&!k.startsWith('drive'));
+          if(files.length)await sb.storage.from('foto').remove(files);await q(sb.from('barca').delete().eq('id',b.id));await log('barca',b.id,'eliminata',b.nome,null)}
+        fine(`${xs.length} barche eliminate.`)}catch(err){fail(err)}};
     draw();
   }catch(e){fail(e)}
 }
@@ -290,12 +329,45 @@ async function caricaFotoCartella(files,soloCodice){
   alert(`Foto caricate: ${nf} su ${nb} barche${salt?` (${salt} già presenti, saltate)`:''}.${mancano.length?`\nCartelle senza barca corrispondente: ${mancano.join(', ')}.`:''}\nOra in ogni barca: controlla e «Conferma la serie».`)}
 function sceltaCartellaFoto(soloCodice,poi){const i=document.createElement('input');i.type='file';i.webkitdirectory=true;i.multiple=true;i.onchange=async()=>{try{await caricaFotoCartella([...i.files],soloCodice);poi&&poi()}catch(e){$('msg').style.display='none';fail(e)}};i.click()}
 
+/* ================= DA CHIEDERE AI FORNITORI (22/12) =================
+   Le domande che lettore e controllore non possono risolvere da soli, raggruppate per fornitore in un messaggio pronto. */
+const SALUTI={es:(n,l)=>`Hola${n?' '+n:''}, ¿qué tal? Estoy cargando vuestra flota 2027 en nuestro sistema y necesito aclarar algunos puntos:\n\n${l}\n\n¡Muchas gracias!\nMarco – Day Charter Ibiza`,
+  en:(n,l)=>`Hi${n?' '+n:''}, how are you? I'm loading your 2027 fleet into our system and I need to clarify a few points:\n\n${l}\n\nThank you very much!\nMarco – Day Charter Ibiza`,
+  it:(n,l)=>`Ciao${n?' '+n:''}, come va? Sto caricando la vostra flotta 2027 nel nostro sistema e ho bisogno di chiarire alcuni punti:\n\n${l}\n\nGrazie mille!\nMarco – Day Charter Ibiza`};
+async function listaDomande(){
+  navOn('domande');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{
+    const [cs,bs,ct]=await Promise.all([q(sb.from('controllo').select('id,campo,nota,domanda,barca_id,gestore_id,creato_il').not('domanda','is',null).eq('risolto',false).eq('ignorato',false).order('creato_il')),
+      q(sb.from('barca').select('id,nome,gestore_id,stato')),q(sb.from('gestore_contatto').select('*'))]);
+    const BB=Object.fromEntries(bs.map(b=>[b.id,b])),per={};
+    for(const c of cs){const b=c.barca_id&&BB[c.barca_id];if(b&&b.stato==='archiviata')continue;const gid=c.gestore_id||b?.gestore_id;if(!gid)continue;(per[gid]=per[gid]||[]).push(c)}
+    const gids=Object.keys(per).sort((a,b)=>(L.gestori.find(g=>g.id===a)?.nome||'').localeCompare(L.gestori.find(g=>g.id===b)?.nome||''));
+    const contatto=gid=>{const cc=ct.filter(c=>c.gestore_id===gid);return cc.find(c=>['prenotazioni','disponibilita'].includes(c.ruolo))||cc.find(c=>c.principale)||cc[0]||null};
+    const msg=(gid,esclusi)=>{const c=contatto(gid),lg=['en','it'].includes(c?.lingua)?c.lingua:'es';const xs=per[gid].filter(x=>!esclusi.has(x.id));
+      return SALUTI[lg]((c?.nome||'').split(' ')[0],xs.map((x,i)=>`${i+1}. ${x.domanda}`).join('\n'))};
+    const ESC={};gids.forEach(g=>ESC[g]=new Set());
+    const draw=()=>{app().innerHTML=`<div class="head"><div><h1>Da chiedere ai fornitori</h1><div class="mut" style="margin-top:4px">${cs.length?`${cs.length} domande per ${gids.length} fornitori`:'Nessuna domanda aperta'}</div></div></div>
+      <p class="small" style="margin-top:0">Domande che il lettore e il controllore non possono risolvere senza il fornitore. Togli la spunta a una domanda per non mandarla; × la chiude (già chiarita). Quando il fornitore risponde, metti la risposta nella sua cartella Drive (o inoltrala a Claude): il lettore la rilegge e aggiorna la barca.</p>
+      ${gids.map(gid=>{const g=L.gestori.find(x=>x.id===gid)||{},c=contatto(gid),tel=(c?.whatsapp||c?.telefono||'').replace(/[^\d]/g,'');
+        return `<section class="card" style="margin-bottom:16px"><div class="ch"><h2>${esc(g.nome||'')}</h2><span class="note">${c?esc(c.nome||'')+(tel?' · +'+tel:''):'nessun contatto booking'}</span></div>
+          ${per[gid].map(x=>`<div class="av" style="margin-bottom:6px"><label class="ck" style="flex:1;align-items:flex-start"><input type="checkbox" data-dq="${x.id}" data-g="${gid}" ${ESC[gid].has(x.id)?'':'checked'}><span><b>${esc(x.barca_id?BB[x.barca_id]?.nome||'':'Gestore')}</b> · ${esc(x.domanda)}<span class="small" style="display:block">${esc(x.campo)}</span></span></label><button class="x" data-dx="${x.id}" title="Chiudi: già chiarito">×</button></div>`).join('')}
+          <textarea readonly data-msg="${gid}" style="width:100%;min-height:150px;margin-top:10px;font-family:inherit">${esc(msg(gid,ESC[gid]))}</textarea>
+          <div class="inl" style="margin-top:10px"><button class="btn sm pri" data-copy="${gid}">Copia il messaggio</button><a class="btn sm" data-wa="${gid}" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(msg(gid,ESC[gid]))}">Apri in WhatsApp</a></div></section>`}).join('')}`;
+      document.querySelectorAll('[data-dq]').forEach(el=>el.onchange=()=>{const g=el.dataset.g;el.checked?ESC[g].delete(el.dataset.dq):ESC[g].add(el.dataset.dq);
+        const m=msg(g,ESC[g]);document.querySelector(`[data-msg="${g}"]`).value=m;const a=document.querySelector(`[data-wa="${g}"]`);a.href=a.href.split('?')[0]+'?text='+encodeURIComponent(m)});
+      document.querySelectorAll('[data-copy]').forEach(bt=>bt.onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector(`[data-msg="${bt.dataset.copy}"]`).value);toast('Messaggio copiato')}catch(e){document.querySelector(`[data-msg="${bt.dataset.copy}"]`).select();toast('Seleziona e copia con Cmd+C')}});
+      document.querySelectorAll('[data-dx]').forEach(bt=>bt.onclick=async()=>{try{await q(sb.from('controllo').update({ignorato:true}).eq('id',bt.dataset.dx));await log('controllo',bt.dataset.dx,'ignorato',false,true);listaDomande()}catch(e){fail(e)}});
+    };
+    draw();
+  }catch(e){fail(e)}
+}
+
 /* ================= SCHEDA BARCA ================= */
 async function schedaBarca(id,lang='es'){
   navOn('barche');app().innerHTML='<p class="mut">Caricamento…</p>';
   try{
     const b=(await q(sb.from('barca').select('*').eq('id',id)))[0];
-    const [gg,cs,fs,st,rc,soc,con,tx,ar,us,pub,rex,grex,exg,bst]=await Promise.all([
+    const [gg,cs,fs,st,rc,soc,con,tx,ar,us,pub,rex,grex,exg,bst,bdz]=await Promise.all([
       q(sb.from('gestore').select('*').eq('id',b.gestore_id)),
       q(sb.from('controllo').select('*').eq('barca_id',id).eq('risolto',false).eq('ignorato',false)),
       q(sb.from('foto').select('*').eq('barca_id',id).in('stato',['proposta','confermata']).order('ordine')),
@@ -310,7 +382,8 @@ async function schedaBarca(id,lang='es'){
       q(sb.from('barca_regola_extra').select('*').eq('barca_id',id)),
       q(sb.from('gestore_regola_extra').select('*').eq('gestore_id',b.gestore_id)),
       q(sb.from('extra_gestore').select('*').eq('gestore_id',b.gestore_id).order('ordine')),
-      q(sb.from('barca_stile').select('*').eq('barca_id',id))]);
+      q(sb.from('barca_stile').select('*').eq('barca_id',id)),
+      q(sb.from('barca_dotazione').select('dotazione_codice').eq('barca_id',id))]);
     const gest=gg[0]||{},s=st[0];let fasce=[],voci=[],exb=[],tar=[],pns=[];
     if(s)[fasce,voci,exb,tar]=await Promise.all([q(sb.from('fascia_prezzo').select('*,fascia_intervallo(id,dal,al)').eq('stagione_id',s.id).order('ordine')),q(sb.from('voce_stagione').select('*').eq('stagione_id',s.id).order('ordine')),q(sb.from('extra_barca').select('*').eq('stagione_id',s.id).order('ordine')),q(sb.from('tariffa_stagione').select('*').eq('stagione_id',s.id))]);
     const ids=[id,s?.id,...tar.map(t=>t.id)].filter(Boolean).map(String);
@@ -369,15 +442,16 @@ async function schedaBarca(id,lang='es'){
     const catN=Object.fromEntries(L.catex.map(c=>[c.codice,c.nome_it]));
     const marine=L.marine.filter(m=>!b.porto_id||m.porto_id===b.porto_id);
     const area1=ar[0]?.area_id,uso1=us[0]?.uso_codice;
-    const sez=[['s-dati','Dati barca'],['s-imb','Imbarco e gestore'],['s-prezzi','Prezzi'],['s-cond','Condizioni'],['s-inc','Incluso ed extra'],['s-foto','Foto'],['s-testi','Testi e SEO']];
+    const sez=[['s-dati','Dati barca'],['s-dot','Dotazioni'],['s-imb','Imbarco e gestore'],['s-prezzi','Prezzi'],['s-cond','Condizioni'],['s-inc','Incluso ed extra'],['s-foto','Foto'],['s-testi','Testi e SEO']];
     const B=(k,lab,ty='t',ph='',cls='')=>fld(lab,`<input data-t="b" data-c="${k}" ${ty==='n'?'data-ty="n" inputmode="decimal"':''} value="${esc(b[k])}" placeholder="${esc(ph)}">`,cls||cl(k));
     const vociBox=(inc)=>{const lista=voci.filter(v=>!!v.inclusa===inc);return `<div class="card" style="padding:16px;background:#FBFCFD" data-box="${inc?1:0}">
       <div class="ch" style="margin-bottom:10px"><div class="lab" style="margin:0;color:${inc?'var(--ok)':'var(--red)'}">${inc?'Incluso':'Non incluso'}</div><button class="btn sm" data-vedit="${inc?1:0}">Modifica</button></div>
       <div data-vview="${inc?1:0}">${lista.map(v=>esc(v.voce)).join(' · ')||'<span class="mut">—</span>'}</div>
       <div data-vedt="${inc?1:0}" hidden>${lista.map(v=>`<div class="inl" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0" data-vrow="${v.id}"><span>${esc(v.voce)}</span><button class="x" data-vdel="${v.id}" title="Elimina questa voce">×</button></div>`).join('')}
-        <div class="inl" style="margin-top:10px"><input list="vcat" data-vnew="${inc?1:0}" placeholder="+ Aggiungi: scegli dal catalogo o scrivi" style="flex:1;height:38px;border:1px solid var(--in);border-radius:8px;padding:0 10px"><button class="btn sm" data-vadd="${inc?1:0}">Aggiungi</button></div>
+        <div class="inl" style="margin-top:10px"><input list="vcat${inc?1:0}" data-vnew="${inc?1:0}" placeholder="+ Aggiungi: scegli dal catalogo o scrivi" style="flex:1;height:38px;border:1px solid var(--in);border-radius:8px;padding:0 10px"><button class="btn sm" data-vadd="${inc?1:0}">Aggiungi</button></div>
         <div class="inl" style="margin-top:12px"><button class="btn sm pri" data-vok="${inc?1:0}">Fatto</button><button class="btn sm" data-vno="${inc?1:0}">Annulla</button></div></div></div>`};
 
+    const DOTS=new Set(bdz.map(x=>x.dotazione_codice)),DOT=L.dotazioni.filter(d=>DOTS.has(d.codice));
     app().innerHTML=`<div class="head"><div style="display:flex;flex-direction:column;gap:6px"><a id="bk" style="font-size:13px;font-weight:500">← Barche</a>
         <div class="inl" style="gap:12px"><h1>${esc(titolo||b.nome)}</h1>${pillStato(b.stato)}</div></div>
       <div class="inl" style="gap:10px;align-items:center">
@@ -409,6 +483,13 @@ async function schedaBarca(id,lang='es'){
           ${b.consumo_metodo==='l_miglio'?B('consumo_l_miglio','Consumo (litri)','n','numero di litri per miglio',cl('consumo_l_miglio')):B('consumo_lh','Consumo (litri)','n','numero di litri per ora',cl('consumo_lh'))}
         </div>
         ${fld('Note interne',`<textarea data-t="b" data-c="note">${esc(b.note)}</textarea>`,'','style="margin-top:14px"')}
+      </section>
+
+      <section class="card" id="s-dot"><div class="ch"><h2>Dotazioni della barca</h2><button class="btn sm" id="dotedit">Modifica</button></div>
+        <p class="small" style="margin-top:0">Caratteristiche che la barca ha e che il cliente non paga (tender, piattaforma idraulica, stabilizzatori, jacuzzi, tendalini…). I water toys non sono dotazioni: vanno in Incluso o negli Extra.</p>
+        <div id="dotview">${DOT.length?DOT.map(d=>`<span class="pill" style="margin:0 6px 6px 0;display:inline-block">${esc(d.nome_es)}</span>`).join(''):'<span class="mut">Nessuna dotazione indicata dal fornitore.</span>'}</div>
+        <div id="dotedt" hidden><div class="ckrow">${L.dotazioni.map(d=>`<label class="ck"><input type="checkbox" data-dot="${esc(d.codice)}" ${DOTS.has(d.codice)?'checked':''}> ${esc(d.nome_es)}</label>`).join('')}</div>
+          <div class="inl" style="margin-top:12px"><button class="btn sm pri" id="dotok">Fatto</button><button class="btn sm" id="dotno">Annulla</button></div></div>
       </section>
 
       <section class="card" id="s-imb"><div class="ch"><h2>Imbarco e gestore</h2><span class="note">Marina, pontile e posizione: uso interno, al cliente solo a prenotazione confermata</span></div>
@@ -468,7 +549,7 @@ async function schedaBarca(id,lang='es'){
       </section>
 
       <section class="card" id="s-inc"><div class="ch"><h2>Incluso e non incluso</h2><span class="note">Letto dall'AI dalla scheda del fornitore</span></div>
-        ${s?`<datalist id="vcat">${L.voci.map(v=>`<option value="${esc(v.nome_it)}">`).join('')}</datalist><div class="g2">${vociBox(true)}${vociBox(false)}</div>`:'<p class="mut">—</p>'}
+        ${s?`<datalist id="vcat1">${L.voci.filter(v=>v.lato!=='non_incluso').map(v=>`<option value="${esc(v.nome_it)}">`).join('')}</datalist><datalist id="vcat0">${L.voci.filter(v=>v.lato!=='incluso').map(v=>`<option value="${esc(v.nome_it)}">`).join('')}</datalist><div class="g2">${vociBox(true)}${vociBox(false)}</div>`:'<p class="mut">—</p>'}
         <hr style="border:none;border-top:1px solid var(--line);margin:20px 0">
         <h3 style="margin-top:0">Extra</h3>
         <p class="small">La regola e il listino si impostano nella scheda del gestore <a id="ggo">${esc(gest.nome||'')} →</a> e valgono per tutte le sue barche. Qui si cambia solo un'eccezione per questa barca. Spuntato = solo gli extra del gestore; non spuntato = accetta anche gli extra DCI.</p>
@@ -614,6 +695,15 @@ async function schedaBarca(id,lang='es'){
           await q(sb.from('voce_stagione').insert({stagione_id:s.id,voce:c?c.nome_it:t,voce_es:c?.nome_es||null,voce_en:c?.nome_en||null,voce_codice:c?.codice||null,inclusa:inc,ordine:++ord}));await log('voce_stagione',s.id,'voce aggiunta',null,t)}
         if(st_.del.size||st_.add.length){await chiudiAvvisi(new Set(['_voci']));toast('Salvato')}reload()}catch(e){fail(e)}});
 
+    /* --- dotazioni: spunte, Fatto salva le differenze --- */
+    $('dotedit')&&($('dotedit').onclick=()=>{$('dotview').hidden=true;$('dotedt').hidden=false;$('dotedit').hidden=true});
+    $('dotno')&&($('dotno').onclick=()=>reload());
+    $('dotok')&&($('dotok').onclick=async()=>{try{let n=0;
+      for(const el of document.querySelectorAll('[data-dot]')){const c=el.dataset.dot;
+        if(el.checked&&!DOTS.has(c)){await q(sb.from('barca_dotazione').insert({barca_id:id,dotazione_codice:c,modalita:'inclusa'}));await log('barca_dotazione',id,'dotazione aggiunta',null,c);n++}
+        if(!el.checked&&DOTS.has(c)){await q(sb.from('barca_dotazione').delete().eq('barca_id',id).eq('dotazione_codice',c));await log('barca_dotazione',id,'dotazione tolta',c,null);n++}}
+      if(n)toast('Salvato');reload()}catch(e){fail(e)}});
+
     /* --- stato --- */
     const setStato=async(nuovo,ext={})=>{try{await q(sb.from('barca').update({stato:nuovo,aggiornato_il:new Date().toISOString(),...ext}).eq('id',id));if(nuovo!=='approvata'){for(const p of pub.filter(p=>p.attivo&&p.canale!=='offerte_pdf'))await q(sb.from('pubblicazione').update({attivo:false}).eq('barca_id',id).eq('canale',p.canale))}else await q(sb.from('pubblicazione').upsert({barca_id:id,canale:'offerte_pdf',attivo:true}));await log('barca',id,'stato',b.stato,nuovo);toast('Stato: '+STATI[nuovo]);reload()}catch(e){fail(e)}};
     $('ap')&&($('ap').onclick=()=>{const na=DC.length+AV.length;if(na&&!confirm(na===1?'Resta 1 dato da completare o avviso aperto. Approvi lo stesso?':'Restano '+na+' dati da completare o avvisi aperti. Approvi lo stesso?'))return;setStato('approvata',{approvata_il:new Date().toISOString(),approvata_da:U.email})});
@@ -649,13 +739,33 @@ async function schedaBarca(id,lang='es'){
 }
 
 /* ================= ELENCO GESTORI ================= */
+let FG={arch:false,pp:50,pg:0};const SELG=new Set();
 async function listaGestori(){
   navOn('gestori');app().innerHTML='<p class="mut">Caricamento…</p>';
-  try{const [gs,cs,ct,bs]=await Promise.all([q(sb.from('gestore').select('id,nome,ragione_sociale,tipo,commissione_pct,calendario_sistema,approvato_il').order('nome')),q(sb.from('controllo').select('gestore_id').not('gestore_id','is',null).eq('risolto',false).eq('ignorato',false)),q(sb.from('gestore_contatto').select('gestore_id,ruolo')),q(sb.from('barca').select('gestore_id,stato'))]);
+  try{const [gs,cs,ct,bs]=await Promise.all([q(sb.from('gestore').select('id,nome,ragione_sociale,tipo,commissione_pct,calendario_sistema,approvato_il,archiviato').order('nome')),q(sb.from('controllo').select('gestore_id').not('gestore_id','is',null).eq('risolto',false).eq('ignorato',false)),q(sb.from('gestore_contatto').select('gestore_id,ruolo')),q(sb.from('barca').select('gestore_id,stato'))]);
     const n=(arr,id,f=()=>true)=>arr.filter(x=>x.gestore_id===id&&f(x)).length;
-    app().innerHTML=`<div class="head"><div><h1>Gestori</h1><div class="mut" style="margin-top:4px">${gs.length} gestori · uso interno: mai visibili a clienti, agenzie o siti</div></div></div>
-      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th>Gestore</th><th>Ragione sociale</th><th>Comm.</th><th>Calendario</th><th>Barche</th><th>Booking manager</th><th>Stato</th></tr></thead><tbody>${gs.map(g=>{const oc=n(cs,g.id),bk=n(ct,g.id,c=>['prenotazioni','disponibilita'].includes(c.ruolo));return `<tr data-id="${g.id}"><td><a><b>${esc(g.nome)}</b></a>${oc?`<div class="oc">${oc} controlli aperti</div>`:''}</td><td>${esc(g.ragione_sociale||'')}</td><td>${g.commissione_pct??'—'}%</td><td>${esc(g.calendario_sistema||'')||'<span style="color:#B45309">da indicare</span>'}</td><td>${n(bs,g.id)}</td><td>${bk?'✓':'<span style="color:var(--red)">da compilare</span>'}</td><td>${g.approvato_il?'<span class="pill ok">Approvato</span>':'<span class="pill">Da approvare</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
-    document.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>schedaGestore(r.dataset.id));
+    let VISG=[];
+    const draw=()=>{VISG=gs.filter(g=>FG.arch?g.archiviato:!g.archiviato);const pp=FG.pp||VISG.length||1,np=Math.max(1,Math.ceil(VISG.length/pp));if(FG.pg>=np)FG.pg=np-1;const pag=FG.pp?VISG.slice(FG.pg*pp,FG.pg*pp+pp):VISG;
+      app().innerHTML=`<div class="head"><div><h1>Gestori</h1><div class="mut" style="margin-top:4px">${VISG.length} gestori${FG.arch?' archiviati':''} · uso interno: mai visibili a clienti, agenzie o siti</div></div><label class="ck"><input type="checkbox" id="garch" ${FG.arch?'checked':''}> Mostra gli archiviati</label></div>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th style="width:34px"><input type="checkbox" id="gselall" aria-label="Seleziona tutti i gestori della pagina"></th><th>Gestore</th><th>Ragione sociale</th><th>Comm.</th><th>Calendario</th><th>Barche</th><th>Booking manager</th><th>Stato</th></tr></thead><tbody>${pag.map(g=>{const oc=n(cs,g.id),bk=n(ct,g.id,c=>['prenotazioni','disponibilita'].includes(c.ruolo));return `<tr data-id="${g.id}"><td class="selc"><input type="checkbox" data-gsel="${g.id}" ${SELG.has(g.id)?'checked':''} aria-label="Seleziona ${esc(g.nome)}"></td><td><a><b>${esc(g.nome)}</b></a>${oc?`<div class="oc">${oc} controlli aperti</div>`:''}</td><td>${esc(g.ragione_sociale||'')}</td><td>${g.commissione_pct??'—'}%</td><td>${esc(g.calendario_sistema||'')||'<span style="color:#B45309">da indicare</span>'}</td><td>${n(bs,g.id)}</td><td>${bk?'✓':'<span style="color:var(--red)">da compilare</span>'}</td><td>${g.archiviato?'<span class="pill arch">Archiviato</span>':g.approvato_il?'<span class="pill ok">Approvato</span>':'<span class="pill">Da approvare</span>'}</td></tr>`}).join('')}</tbody></table></div>
+      <div class="inl" style="justify-content:flex-end;gap:14px;margin-top:10px;font-size:13px"><label for="gpps" class="small">Righe per pagina</label><select id="gpps" style="height:32px">${[25,50,100,0].map(x=>`<option value="${x}" ${FG.pp===x?'selected':''}>${x||'Tutte'}</option>`).join('')}</select><span class="small">${VISG.length?`${FG.pp?FG.pg*pp+1:1}–${FG.pp?Math.min(VISG.length,FG.pg*pp+pp):VISG.length} di ${VISG.length}`:'0 di 0'}</span><button class="btn sm" id="gpgp" ${FG.pg<=0?'disabled':''} aria-label="Pagina precedente">‹</button><button class="btn sm" id="gpgn" ${FG.pg>=np-1?'disabled':''} aria-label="Pagina successiva">›</button></div>
+      <div id="gselbar" ${SELG.size?'':'hidden'} style="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#14213D;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)">
+        <span style="font-weight:600;margin-right:6px">${SELG.size} ${SELG.size===1?'selezionato':'selezionati'}</span>
+        <button class="btn sm" data-gbulk="archivia">Archivia</button><button class="btn sm" data-gbulk="ripristina">Ripristina</button><button class="btn sm" data-gbulk="esporta">Esporta</button><button class="x" id="gselx" style="color:#fff" aria-label="Deseleziona tutto">×</button></div>`;
+      document.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.selc'))return;schedaGestore(r.dataset.id)});
+      document.querySelectorAll('[data-gsel]').forEach(c=>c.onchange=()=>{c.checked?SELG.add(c.dataset.gsel):SELG.delete(c.dataset.gsel);draw()});
+      $('gselall').checked=pag.length>0&&pag.every(g=>SELG.has(g.id));$('gselall').onchange=e=>{pag.forEach(g=>e.target.checked?SELG.add(g.id):SELG.delete(g.id));draw()};
+      $('garch').onchange=e=>{FG.arch=e.target.checked;FG.pg=0;SELG.clear();draw()};
+      $('gpps').onchange=e=>{FG.pp=Number(e.target.value);FG.pg=0;draw()};$('gpgp').onclick=()=>{FG.pg--;draw()};$('gpgn').onclick=()=>{FG.pg++;draw()};
+      $('gselx')&&($('gselx').onclick=()=>{SELG.clear();draw()});
+      document.querySelectorAll('[data-gbulk]').forEach(bt=>bt.onclick=async()=>{const az=bt.dataset.gbulk,xs=gs.filter(g=>SELG.has(g.id));
+        try{if(az==='esporta'){const r=[['Gestore','Ragione sociale','Commissione %','Calendario','Barche','Stato']].concat(xs.map(g=>[g.nome,g.ragione_sociale||'',g.commissione_pct??'',g.calendario_sistema||'',n(bs,g.id),g.archiviato?'Archiviato':g.approvato_il?'Approvato':'Da approvare']));
+            const csv='\ufeff'+r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`gestori-${new Date().toISOString().slice(0,10)}.csv`;a.click();return}
+          const val=az==='archivia';const ok=xs.filter(g=>!!g.archiviato!==val);
+          for(const g of ok){await q(sb.from('gestore').update({archiviato:val}).eq('id',g.id));await log('gestore',g.id,'archiviato',!val,val)}
+          toast(`${ok.length} gestori ${val?'archiviati':'ripristinati'}.`);SELG.clear();listaGestori()}catch(e){fail(e)}});
+    };
+    draw();
   }catch(e){fail(e)}
 }
 
