@@ -182,12 +182,12 @@ async function start(){
     L={gestori:g,tipi:t,stili:s,porti:p,cantieri:c,marine:m,aree:a,usi:u,catex:ce,voci:vc.filter(v=>v.attiva!==false),dotazioni:dz.filter(d=>d.categoria!=='giochi_acqua'||d.codice==='tender')};
   }catch(e){fail(e);$('root').innerHTML='<div class="card login">Il tuo utente non ha ancora il profilo attivo nel database. Avvisa Claude.</div>';return}
   $('root').innerHTML=`<div class="shell"><aside class="side"><div class="brand">Day Charter Ibiza</div><div class="brand2">Gestionale · interno</div>
-    <div class="it on" data-n="barche">⌂&nbsp; Barche</div><div class="it" data-n="gestori">☺&nbsp; Gestori</div><div class="it" data-n="domande">?&nbsp; Da chiedere ai fornitori</div>
-    <div class="ph">Prossime fasi</div><div class="fut">Richieste<span>gen</span></div><div class="fut">Offerte<span>feb</span></div><div class="fut">Prenotazioni<span>mar</span></div><div class="fut">Clienti<span>mar</span></div>
+    <div class="it on" data-n="barche">⌂&nbsp; Barche</div><div class="it" data-n="gestori">☺&nbsp; Gestori</div><div class="it" data-n="domande">?&nbsp; Da chiedere ai fornitori</div><div class="it" data-n="richieste">✉&nbsp; Richieste <span id="nrich" class="small"></span></div>
+    <div class="ph">Prossime fasi</div><div class="fut">Offerte<span>feb</span></div><div class="fut">Prenotazioni<span>mar</span></div><div class="fut">Clienti<span>mar</span></div>
     <div class="who">${esc(user.email)}<a id="logout">Esci</a></div></aside><main id="app"></main></div>`;
-  document.querySelectorAll('.side .it').forEach(d=>d.onclick=()=>{nav=d.dataset.n;nav==='barche'?listaBarche():nav==='domande'?listaDomande():listaGestori()});
+  document.querySelectorAll('.side .it').forEach(d=>d.onclick=()=>{nav=d.dataset.n;nav==='barche'?listaBarche():nav==='domande'?listaDomande():nav==='richieste'?listaRichieste():listaGestori()});
   $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-  listaBarche();
+  listaBarche();contaRichieste();
 }
 const app=()=>$('app');
 const navOn=n=>document.querySelectorAll('.side .it').forEach(x=>x.classList.toggle('on',x.dataset.n===n));
@@ -359,6 +359,66 @@ async function listaDomande(){
         const m=msg(g,ESC[g]);document.querySelector(`[data-msg="${g}"]`).value=m;const a=document.querySelector(`[data-wa="${g}"]`);a.href=a.href.split('?')[0]+'?text='+encodeURIComponent(m)});
       document.querySelectorAll('[data-copy]').forEach(bt=>bt.onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector(`[data-msg="${bt.dataset.copy}"]`).value);toast('Messaggio copiato')}catch(e){document.querySelector(`[data-msg="${bt.dataset.copy}"]`).select();toast('Seleziona e copia con Cmd+C')}});
       document.querySelectorAll('[data-dx]').forEach(bt=>bt.onclick=async()=>{try{await q(sb.from('controllo').update({ignorato:true}).eq('id',bt.dataset.dx));await log('controllo',bt.dataset.dx,'ignorato',false,true);listaDomande()}catch(e){fail(e)}});
+    };
+    draw();
+  }catch(e){fail(e)}
+}
+
+/* ================= RICHIESTE (V3) ================= */
+const STATI_RICH=[['nuova','Nuova'],['in_lavorazione','In lavorazione'],['offerta_inviata','Offerta inviata'],['confermata','Confermata'],['persa','Persa'],['spam','Spam'],['doppione','Doppione']];
+const CANALI_RICH=[['sito_wordpress','Sito (moduli)'],['sito_nuovo','Sito nuovo'],['email','Email'],['whatsapp','WhatsApp'],['telefono','Telefono'],['agenzia','Agenzia'],['altro','Altro']];
+const URL_FN='https://rwclbavfvmsnombfqgfe.supabase.co/functions/v1/ricevi-richiesta';
+async function contaRichieste(){try{const {count}=await sb.from('richiesta').select('id',{count:'exact',head:true}).eq('stato','nuova').eq('spam_sospetto',false);const e=$('nrich');if(e)e.textContent=count?`(${count})`:''}catch(e){}}
+let FR={stato:'aperte',testo:''};
+async function listaRichieste(apri){
+  navOn('richieste');app().innerHTML='<p class="mut">Caricamento…</p>';
+  try{
+    const rs=await q(sb.from('richiesta').select('*').order('ricevuta_il',{ascending:false}).limit(500));
+    const bs=await q(sb.from('barca').select('id,nome'));const BN=Object.fromEntries(bs.map(b=>[b.id,b.nome]));
+    const lab=(l,v)=>(l.find(x=>x[0]===v)||[v,v||''])[1];
+    const gd=d=>d?d.split('-').reverse().join('/'):'';const dt=d=>d?new Date(d).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+    const filtra=()=>rs.filter(r=>(FR.stato==='tutte'||(FR.stato==='aperte'?['nuova','in_lavorazione'].includes(r.stato)&&!r.spam_sospetto:FR.stato==='spam'?(r.stato==='spam'||r.spam_sospetto):r.stato===FR.stato))
+      &&(!FR.testo||[r.nome,r.email,r.telefono,r.messaggio,r.barca_slug,BN[r.barca_id]].join(' ').toLowerCase().includes(FR.testo.toLowerCase())));
+    const det=r=>`<div class="card" style="margin:6px 0 14px;background:#fafaf7">
+      <div class="g3" style="margin-bottom:12px">${fld('Stato',`<select data-rs="${r.id}">${STATI_RICH.map(([v,t])=>`<option value="${v}" ${r.stato===v?'selected':''}>${t}</option>`).join('')}</select>`)}
+        ${fld('Canale',`<div>${esc(lab(CANALI_RICH,r.canale))}${r.modulo?' · modulo '+esc(r.modulo):''}</div>`)}
+        ${fld('Ricevuta',`<div>${dt(r.ricevuta_il)}</div>`)}</div>
+      <div class="g3" style="margin-bottom:12px">${fld('Nome',`<div>${esc(r.nome||'—')}</div>`)}${fld('Email',`<div>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:'—'}</div>`)}${fld('Telefono',`<div>${esc(r.telefono||'—')}${r.telefono?` · <a target="_blank" rel="noopener" href="https://wa.me/${esc(r.telefono.replace(/[^\d]/g,''))}">WhatsApp</a>`:''}</div>`)}</div>
+      <div class="g3" style="margin-bottom:12px">${fld('Data',`<div>${esc(gd(r.data_charter)||r.data_charter_testo||'—')}</div>`)}${fld('Persone',`<div>${esc(r.persone??'—')}</div>`)}${fld('Barca',`<div>${esc(BN[r.barca_id]||r.barca_slug||r.tipo_barca||'—')}</div>`)}</div>
+      ${fld('Messaggio',`<div style="white-space:pre-wrap">${esc(r.messaggio||'—')}</div>`)}
+      ${r.pagina_origine?fld('Pagina di origine',`<div><a href="${esc(r.pagina_origine)}" target="_blank" rel="noopener">${esc(r.pagina_origine)}</a> · lingua ${esc(r.lingua||'?')}</div>`):''}
+      ${fld('Note interne',`<textarea data-rn="${r.id}" style="width:100%;min-height:60px">${esc(r.note||'')}</textarea>`)}
+      <details class="small"><summary>Dati originali ricevuti</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(r.dati_grezzi,null,1))}</pre></details></div>`;
+    const draw=()=>{const xs=filtra();
+      app().innerHTML=`<div class="head"><div><h1>Richieste</h1><div class="mut" style="margin-top:4px">${xs.length} su ${rs.length}</div></div>
+        <div class="inl"><button class="btn sm" id="rnew">+ Richiesta a mano</button><button class="btn sm" id="rhook">Collegamento al sito</button></div></div>
+        <div class="inl" style="margin-bottom:12px"><select id="rfs">${[['aperte','Da lavorare'],['tutte','Tutte'],...STATI_RICH.filter(x=>x[0]!=='spam'),['spam','Spam']].map(([v,t])=>`<option value="${v}" ${FR.stato===v?'selected':''}>${t}</option>`).join('')}</select>
+        <input id="rft" placeholder="Cerca nome, email, barca…" value="${esc(FR.testo)}" style="flex:1"></div>
+        <div id="rbox"></div>
+        <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th>Ricevuta</th><th>Cliente</th><th>Data</th><th>Pers.</th><th>Barca</th><th>Canale</th><th>Stato</th></tr></thead><tbody>
+        ${xs.map(r=>`<tr data-rr="${r.id}" style="cursor:pointer${r.stato==='nuova'&&!r.spam_sospetto?';font-weight:600':''}"><td>${dt(r.ricevuta_il)}</td><td>${esc(r.nome||r.email||r.telefono||'—')}${r.spam_sospetto?' <span class="small" style="color:#b33">spam?</span>':''}</td>
+          <td>${esc(gd(r.data_charter)||r.data_charter_testo||'')}</td><td>${esc(r.persone??'')}</td><td>${esc(BN[r.barca_id]||r.barca_slug||'')}</td><td>${esc(lab(CANALI_RICH,r.canale))}</td><td>${esc(lab(STATI_RICH,r.stato))}</td></tr>
+          ${apri===r.id?`<tr><td colspan="7">${det(r)}</td></tr>`:''}`).join('')||'<tr><td colspan="7" class="mut">Nessuna richiesta</td></tr>'}</tbody></table></div>`;
+      $('rfs').onchange=e=>{FR.stato=e.target.value;draw()};
+      $('rft').oninput=e=>{FR.testo=e.target.value;const pos=e.target.selectionStart;draw();const t=$('rft');t.focus();t.setSelectionRange(pos,pos)};
+      document.querySelectorAll('[data-rr]').forEach(tr=>tr.onclick=()=>{apri=apri===tr.dataset.rr?null:tr.dataset.rr;draw()});
+      document.querySelectorAll('[data-rs]').forEach(el=>el.onchange=async()=>{const r=rs.find(x=>x.id===el.dataset.rs);try{await q(sb.from('richiesta').update({stato:el.value}).eq('id',r.id));await log('richiesta',r.id,'stato',r.stato,el.value);r.stato=el.value;toast('Stato aggiornato');contaRichieste();draw()}catch(e){fail(e)}});
+      document.querySelectorAll('[data-rn]').forEach(el=>el.onchange=async()=>{const r=rs.find(x=>x.id===el.dataset.rn);try{const v=el.value.trim()||null;await q(sb.from('richiesta').update({note:v}).eq('id',r.id));r.note=v;segnaSalvato(el)}catch(e){fail(e)}});
+      $('rhook').onclick=async()=>{const box=$('rbox');if(box.innerHTML){box.innerHTML='';return}
+        try{const {data:k,error}=await sb.rpc('chiave_webhook_richieste');if(error)throw error;const u=`${URL_FN}?k=${k}`;
+          box.innerHTML=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Collegamento dei moduli del sito</h2></div><p class="small">Indirizzo da incollare in Elementor → modulo → Azioni dopo l'invio → Webhook (con «Dati avanzati» attivo). È una chiave riservata: non mandarla in chat né a terzi.</p>
+          <input readonly id="rurl" value="${esc(u)}" style="width:100%"><div class="inl" style="margin-top:8px"><button class="btn sm pri" id="rcopy">Copia l'indirizzo</button></div></section>`;
+          $('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('Indirizzo copiato')}catch(e){$('rurl').select();toast('Seleziona e copia con Cmd+C')}}}catch(e){fail(e)}};
+      $('rnew').onclick=()=>{const box=$('rbox');box.innerHTML=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Nuova richiesta a mano</h2></div>
+        <div class="g3">${fld('Canale',`<select id="nc">${CANALI_RICH.filter(x=>!x[0].startsWith('sito')).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`)}${fld('Nome','<input id="nn">')}${fld('Email','<input id="ne">')}</div>
+        <div class="g3">${fld('Telefono','<input id="nt">')}${fld('Data','<input id="nd" type="date">')}${fld('Persone','<input id="np" type="number" min="1" max="500">')}</div>
+        ${fld('Barca',`<select id="nb">${opt(bs.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(b=>[b.id,b.nome]),'','— nessuna —')}</select>`)}
+        ${fld('Messaggio','<textarea id="nm" style="width:100%;min-height:80px"></textarea>')}
+        <div class="inl"><button class="btn sm pri" id="nsave">Salva</button><button class="btn sm" id="nann">Annulla</button></div></section>`;
+        $('nann').onclick=()=>box.innerHTML='';
+        $('nsave').onclick=async()=>{const v=id=>$(id).value.trim()||null;if(!v('nn')&&!v('ne')&&!v('nt')){toast('Serve almeno nome, email o telefono');return}
+          try{const r=(await q(sb.from('richiesta').insert({canale:$('nc').value,nome:v('nn'),email:v('ne'),telefono:v('nt'),data_charter:v('nd'),persone:v('np')?Number(v('np')):null,barca_id:v('nb'),messaggio:v('nm'),dati_grezzi:{inserita_a_mano:true}}).select()))[0];
+            await log('richiesta',r.id,'creata',null,r.canale);toast('Richiesta salvata');contaRichieste();listaRichieste(r.id)}catch(e){fail(e)}}};
     };
     draw();
   }catch(e){fail(e)}
