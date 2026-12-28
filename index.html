@@ -380,7 +380,7 @@ function origineRich(r){
 const lab=(l,v)=>(l.find(x=>x[0]===v)||[v,v||''])[1];
 const URL_FN='https://rwclbavfvmsnombfqgfe.supabase.co/functions/v1/ricevi-richiesta';
 async function contaRichieste(){try{const {count}=await sb.from('richiesta').select('id',{count:'exact',head:true}).eq('stato','nuova').eq('spam_sospetto',false);const e=$('nrich');if(e)e.textContent=count?`(${count})`:''}catch(e){}}
-let FR={stato:'aperte',testo:''};
+let FR={stato:'aperte',testo:'',pp:25,pg:0};const SELR=new Set();
 async function listaRichieste(apri){
   navOn('richieste');app().innerHTML='<p class="mut">Caricamento…</p>';
   try{
@@ -400,18 +400,45 @@ async function listaRichieste(apri){
       ${fld('Note interne',`<textarea data-rn="${r.id}" style="width:100%;min-height:60px">${esc(r.note||'')}</textarea>`)}
       <details class="small"><summary>Dati originali ricevuti</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(r.dati_grezzi,null,1))}</pre></details></div>`;
     const draw=()=>{const xs=filtra();
+      const npg=FR.pp?Math.max(1,Math.ceil(xs.length/FR.pp)):1;if(FR.pg>=npg)FR.pg=npg-1;const pag=FR.pp?xs.slice(FR.pg*FR.pp,FR.pg*FR.pp+FR.pp):xs;
       app().innerHTML=`<div class="head"><div><h1>Richieste</h1><div class="mut" style="margin-top:4px">${xs.length} su ${rs.length}</div></div>
         <div class="inl"><button class="btn sm" id="rnew">+ Richiesta a mano</button><button class="btn sm" id="rhook">Collegamento al sito</button></div></div>
         <div class="inl" style="margin-bottom:12px"><select id="rfs">${[['aperte','Da lavorare'],['tutte','Tutte'],...STATI_RICH.filter(x=>x[0]!=='spam'),['spam','Spam']].map(([v,t])=>`<option value="${v}" ${FR.stato===v?'selected':''}>${t}</option>`).join('')}</select>
         <input id="rft" placeholder="Cerca nome, email, barca…" value="${esc(FR.testo)}" style="flex:1"></div>
         <div id="rbox"></div>
-        <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th>Ricevuta</th><th>Cliente</th><th>Data</th><th>Pers.</th><th>Barca</th><th>Origine</th><th>Stato</th></tr></thead><tbody>
-        ${xs.map(r=>`<tr data-rr="${r.id}" style="cursor:pointer${r.stato==='nuova'&&!r.spam_sospetto?';font-weight:600':''}"><td>${dt(r.ricevuta_il)}</td><td>${esc(r.nome||r.email||r.telefono||'—')}${r.spam_sospetto?' <span class="small" style="color:#b33">spam?</span>':''}</td>
+        <div class="card" style="padding:0;overflow-x:auto"><table class="t lt"><thead><tr><th style="width:34px"><input type="checkbox" id="rselall" aria-label="Seleziona tutte le richieste della pagina"></th><th>Ricevuta</th><th>Cliente</th><th>Data</th><th>Pers.</th><th>Barca</th><th>Origine</th><th>Stato</th></tr></thead><tbody>
+        ${pag.map(r=>`<tr data-rr="${r.id}" style="cursor:pointer${r.stato==='nuova'&&!r.spam_sospetto?';font-weight:600':''}"><td class="selc" style="width:34px"><input type="checkbox" data-rsel="${r.id}" ${SELR.has(r.id)?'checked':''} aria-label="Seleziona ${esc(r.nome||'richiesta')}"></td><td>${dt(r.ricevuta_il)}</td><td>${esc(r.nome||r.email||r.telefono||'—')}${r.spam_sospetto?' <span class="small" style="color:#b33">spam?</span>':''}</td>
           <td>${esc(gd(r.data_charter)||r.data_charter_testo||'')}</td><td>${esc(r.persone??'')}</td><td>${esc(BN[r.barca_id]||bello(r.barca_slug)||'')}</td><td>${esc(origineRich(r))}</td><td>${esc(lab(STATI_RICH,r.stato))}</td></tr>
-          ${apri===r.id?`<tr><td colspan="7">${det(r)}</td></tr>`:''}`).join('')||'<tr><td colspan="7" class="mut">Nessuna richiesta</td></tr>'}</tbody></table></div>`;
+          ${apri===r.id?`<tr><td colspan="8">${det(r)}</td></tr>`:''}`).join('')||'<tr><td colspan="8" class="mut">Nessuna richiesta</td></tr>'}</tbody></table></div>
+        <div class="inl" style="justify-content:flex-end;gap:14px;margin-top:10px;font-size:13px"><label for="rpps" class="small">Righe per pagina</label><select id="rpps" style="height:32px">${[25,50,100,0].map(n=>`<option value="${n}" ${FR.pp===n?'selected':''}>${n||'Tutte'}</option>`).join('')}</select><span class="small">${xs.length?`${FR.pp?FR.pg*FR.pp+1:1}–${FR.pp?Math.min(xs.length,FR.pg*FR.pp+FR.pp):xs.length} di ${xs.length}`:''}</span><button class="btn sm" id="rpgp" aria-label="Pagina precedente" ${FR.pg?'':'disabled'}>‹</button><button class="btn sm" id="rpgn" aria-label="Pagina successiva" ${FR.pp&&(FR.pg+1)*FR.pp<xs.length?'':'disabled'}>›</button></div>
+        <div id="rselbar" ${SELR.size?'':'hidden'} style="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#14213D;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25);flex-wrap:wrap;max-width:94vw">
+          <span style="margin-right:6px;font-weight:600">${SELR.size} ${SELR.size===1?'selezionata':'selezionate'}</span>${xs.length>SELR.size?`<a id="rseltutte" style="color:#9CC3FF;cursor:pointer;margin-right:8px">Seleziona tutte le ${xs.length}</a>`:''}
+          <select id="rbstato" style="height:32px;border-radius:8px" aria-label="Cambia stato"><option value="">Cambia stato ▾</option>${STATI_RICH.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
+          <button class="btn sm" id="rbspam">Segna spam</button><button class="btn sm" id="rbexp">Esporta</button>
+          <select id="rbaltro" style="height:32px;border-radius:8px" aria-label="Altre azioni"><option value="">Altro ▾</option><option value="elimina">Elimina…</option></select>
+          <button class="x" id="rselx" style="color:#fff" aria-label="Deseleziona tutto">×</button></div>`;
       $('rfs').onchange=e=>{FR.stato=e.target.value;draw()};
       $('rft').oninput=e=>{FR.testo=e.target.value;const pos=e.target.selectionStart;draw();const t=$('rft');t.focus();t.setSelectionRange(pos,pos)};
-      document.querySelectorAll('[data-rr]').forEach(tr=>tr.onclick=()=>{apri=apri===tr.dataset.rr?null:tr.dataset.rr;draw()});
+      document.querySelectorAll('[data-rr]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.selc'))return;apri=apri===tr.dataset.rr?null:tr.dataset.rr;draw()});
+      document.querySelectorAll('[data-rsel]').forEach(c=>{c.onclick=e=>e.stopPropagation();c.onchange=()=>{c.checked?SELR.add(c.dataset.rsel):SELR.delete(c.dataset.rsel);draw()}});
+      $('rselall').checked=pag.length&&pag.every(r=>SELR.has(r.id));
+      $('rselall').onchange=e=>{pag.forEach(r=>e.target.checked?SELR.add(r.id):SELR.delete(r.id));draw()};
+      $('rpps').onchange=e=>{FR.pp=Number(e.target.value);FR.pg=0;draw()};
+      $('rpgp').onclick=()=>{FR.pg--;draw()};$('rpgn').onclick=()=>{FR.pg++;draw()};
+      if(SELR.size){
+        const scelte=()=>rs.filter(r=>SELR.has(r.id));
+        const fine=async m=>{toast(m);SELR.clear();contaRichieste();await listaRichieste()};
+        if($('rseltutte'))$('rseltutte').onclick=()=>{xs.forEach(r=>SELR.add(r.id));draw()};
+        $('rselx').onclick=()=>{SELR.clear();draw()};
+        const cambia=async v=>{const xs2=scelte().filter(r=>r.stato!==v);for(const r of xs2){await q(sb.from('richiesta').update({stato:v}).eq('id',r.id));await log('richiesta',r.id,'stato',r.stato,v)}return xs2.length};
+        $('rbstato').onchange=async e=>{const v=e.target.value;if(!v)return;try{const n=await cambia(v);fine(`${n} richieste: stato «${lab(STATI_RICH,v)}».`)}catch(err){fail(err)}};
+        $('rbspam').onclick=async()=>{try{const n=await cambia('spam');fine(`${n} richieste segnate come spam. Le ritrovi con il filtro Spam.`)}catch(err){fail(err)}};
+        $('rbexp').onclick=()=>{const x=scelte();const righe=[['Ricevuta','Nome','Email','Telefono','Data charter','Persone','Barca','Tipo barca','Budget','Origine','Pagina','Lingua','Messaggio','Stato','Privacy','Marketing']].concat(x.map(r=>[dt(r.ricevuta_il),r.nome||'',r.email||'',r.telefono||'',gd(r.data_charter)||r.data_charter_testo||'',r.persone??'',BN[r.barca_id]||bello(r.barca_slug)||'',r.tipo_barca||'',r.budget||'',origineRich(r),r.pagina_origine||'',r.lingua||'',r.messaggio||'',lab(STATI_RICH,r.stato),r.consenso_privacy?'sì':'',r.consenso_marketing===true?'sì':r.consenso_marketing===false?'no':'']));
+          const csv='\ufeff'+righe.map(z=>z.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`richieste-${new Date().toISOString().slice(0,10)}.csv`;a.click()};
+        $('rbaltro').onchange=async e=>{const v=e.target.value;e.target.value='';if(v!=='elimina')return;const x=scelte();
+          if(!confirm(`Eliminare definitivamente ${x.length} ${x.length===1?'richiesta':'richieste'}?\n\n${x.slice(0,30).map(r=>'• '+(r.nome||r.email||'senza nome')+' — '+dt(r.ricevuta_il)).join('\n')}${x.length>30?'\n…':''}\n\nNon si può annullare (resta solo il backup giornaliero di Supabase, 7 giorni). Le richieste restano comunque in Elementor → Invii.`))return;
+          try{for(const r of x){await q(sb.from('richiesta').delete().eq('id',r.id));await log('richiesta',r.id,'eliminata',r.nome||r.email||'',null)}fine(`${x.length} richieste eliminate.`)}catch(err){fail(err)}};
+      }
       document.querySelectorAll('[data-rs]').forEach(el=>el.onchange=async()=>{const r=rs.find(x=>x.id===el.dataset.rs);try{await q(sb.from('richiesta').update({stato:el.value}).eq('id',r.id));await log('richiesta',r.id,'stato',r.stato,el.value);r.stato=el.value;toast('Stato aggiornato');contaRichieste();draw()}catch(e){fail(e)}});
       document.querySelectorAll('[data-rn]').forEach(el=>el.onchange=async()=>{const r=rs.find(x=>x.id===el.dataset.rn);try{const v=el.value.trim()||null;await q(sb.from('richiesta').update({note:v}).eq('id',r.id));r.note=v;segnaSalvato(el)}catch(e){fail(e)}});
       $('rhook').onclick=async()=>{const box=$('rbox');if(box.innerHTML){box.innerHTML='';return}
