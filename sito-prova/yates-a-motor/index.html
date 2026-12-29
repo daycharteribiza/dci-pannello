@@ -72,9 +72,9 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
 .tag{background:#33373dd9;color:#fff;font-size:12px;border-radius:12px;padding:3px 10px}
 .tag.cal{background:#1593d6}
 .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;position:relative}
-.bd h2{font-size:22px;font-weight:400}
-.bd h2 a{text-decoration:none}
-.bd h2 a::after{content:"";position:absolute;inset:0}
+.bd h3{font-size:22px;font-weight:400}
+.bd h3 a{text-decoration:none}
+.bd h3 a::after{content:"";position:absolute;inset:0}
 .bd{position:relative}
 .ks{display:flex;flex-wrap:nowrap;gap:14px;font-size:14px;color:var(--mute);white-space:nowrap}
 .ks span{display:inline-flex;align-items:center;gap:5px}.ks .ab{display:none}@media(max-width:760px){.ks .ab{display:inline}}
@@ -114,12 +114,12 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
 .fbar,.shd,.sft,.lm{display:none}
 .tag i{font-style:normal}.tag .ab{display:none}.lab .ab{display:none}
 /* prova 29/12: titoli delle barche e dei testi in azzurro */
-.bd h2,.bd h2 a,.qvb h2,.seo h2{color:var(--blued)}
+.bd h3,.bd h3 a,.qvb h2,.seo h2{color:var(--blued)}
 /* v9 */
 @media(min-width:761px){
  .grid{gap:16px}
  .bd{padding:11px 14px 13px;gap:5px}
- .bd h2{font-size:20px}
+ .bd h3{font-size:20px}
  .pr{padding-top:8px}
  .pr .big{font-size:22px}
 }
@@ -127,7 +127,7 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
  .grid .cardb .phc{display:none!important}
  .grid .cardb .ph{width:36%;min-height:0}
  .grid .bd{padding:8px 10px 9px 11px!important;gap:1px!important}
- .grid .bd h2{font-size:15px!important;line-height:1.2!important}
+ .grid .bd h3{font-size:15px!important;line-height:1.2!important}
  .grid .ksm{font-size:12.5px;line-height:1.35}
  .grid .bd .pr{display:block!important;padding-top:3px!important;margin-top:2px}
  .grid .bd .pr>div:first-child{display:block}
@@ -151,7 +151,7 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
  .search .res.flash{background:#ffb347}
  .search .res #cntl{font-weight:600;font-size:17px}
  .go{display:none}
- .bd h2 a{cursor:pointer}
+ .bd h3 a{cursor:pointer}
  .qv{align-items:center!important;justify-content:center;padding:20px}
  .qv .back{border:0;background:none;color:var(--blued);font-size:16px;font-weight:500;padding:6px 0;cursor:pointer}
  .search .res{flex-wrap:nowrap;gap:16px}.search .res>div{min-width:0}.search .res label{white-space:nowrap;flex:none}
@@ -171,7 +171,7 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
  .phc{display:block;position:absolute;right:6px;bottom:6px;z-index:3;border:0;border-radius:14px;background:#ffffffeb;color:var(--blued);font-weight:600;font-size:12px;padding:5px 9px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0003;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
  .phc.on{background:var(--blue);color:#fff}
  .dots{display:none}
- .bd h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .bd h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .cardb .ph{min-height:112px}
 }
 
@@ -207,7 +207,7 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
  .pa{margin-left:auto}
  .pr .add{padding:4px 8px;font-size:12.5px;gap:5px}.pr .add input{width:14px;height:14px}
  .tag{font-size:10px}
- .ph,.bd h2{cursor:pointer}
+ .ph,.bd h3{cursor:pointer}
 }
 
 .mband,.cclose,.add .ab{display:none}
@@ -261,7 +261,7 @@ h1{font-size:clamp(28px,4vw,42px);color:var(--blued)}
  /* schede ancora più basse */
  .cardb .ph{min-height:124px;width:38%}
  .bd{padding:9px 10px 9px 11px;gap:3px}
- .bd h2{font-size:15px!important}
+ .bd h3{font-size:15px!important}
  .add{position:absolute;right:10px;bottom:10px;border:1px solid var(--blue);color:var(--blued);border-radius:16px;padding:4px 10px 4px 8px;font-size:13px;gap:6px;background:var(--card)}
  .add input{width:15px;height:15px}.add .lg{display:none}.add .ab{display:inline}
  .cardb.picked .add{background:var(--blue);color:#fff}
@@ -315,7 +315,7 @@ footer{background:var(--dark);color:#c9ced4;font-size:14px;padding:26px 0}
  .arr{display:none}.dots{bottom:6px}.dots i{width:5px;height:5px}
  .tags{top:6px;left:6px;right:6px}.tag{font-size:10px;padding:2px 7px;white-space:nowrap}
  .bd{padding:10px 10px 10px 12px;gap:4px}
- .bd h2{font-size:16px!important;line-height:1.25}
+ .bd h3{font-size:16px!important;line-height:1.25}
  .ks{gap:8px;font-size:12px;flex-wrap:nowrap;white-space:nowrap}.ks .lg{display:none}.ks svg{width:13px;height:13px}
  .add{font-size:13px}.add input{width:17px;height:17px}
  .pr{padding-top:6px;margin-top:auto}.pr .lab{font-size:11px}.pr .big{font-size:18px}.pr .big small{font-size:11px}.pr .net{font-size:11px}
@@ -329,7 +329,7 @@ footer{background:var(--dark);color:#c9ced4;font-size:14px;padding:26px 0}
  .wrap{padding:0 14px}.grid{grid-template-columns:1fr;gap:16px}
  .search{padding:12px;margin-top:16px}.intro{font-size:15px}
  .crumb{margin-top:14px}
- .bd h2{font-size:20px}
+ .bd h3{font-size:20px}
 }
 </style>
 </head>
@@ -484,7 +484,7 @@ function card(b){
       <div class="tags">${b.cal?(S.date?(isBusy(b)?'<span class="tag">Ocupado el '+dshort(S.date)+'</span>':'<span class="tag free">Libre el '+dshort(S.date)+'</span>'):'<span class="tag cal">Calendario online</span>'):''}</div>
       <button class="arr l" aria-label="Foto anterior">‹</button><button class="arr r" aria-label="Foto siguiente">›</button>
       <div class="dots">${b.foto.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button type="button" class="phc${PICK.has(b.id)?' on':''}" data-ph="${b.id}" aria-pressed="${PICK.has(b.id)}">${PICK.has(b.id)?'✓ En consulta':'+ Consultar'}</button></div>
-    <div class="bd"><h2><a href="${url}" data-id="${b.id}">${title(b)}</a></h2>
+    <div class="bd"><h3><a href="${url}" data-id="${b.id}">${title(b)}</a></h3>
       <div class="ks">${ks}</div><div class="ksm">${b.porto} · ${String(b.m).replace('.',',')} m · ${b.pax} pax</div>
       <div class="pr">${prh}<div class="pa"><label class="add"><input type="checkbox" data-pick="${b.id}" ${PICK.has(b.id)?'checked':''}> <span class="lg">Añadir a mi consulta</span><span class="ab">${PICK.has(b.id)?'En consulta':'Consultar'}</span></label><a class="go" href="${url}" data-id="${b.id}">Ver yate</a></div></div></div>
   </article>`;
@@ -530,7 +530,7 @@ function wire(){
     ph.querySelector('.l').onclick=e=>{e.preventDefault();sl.scrollBy({left:-sl.clientWidth,behavior:'smooth'})};
     ph.querySelector('.r').onclick=e=>{e.preventDefault();sl.scrollBy({left:sl.clientWidth,behavior:'smooth'})};
   });
-  document.querySelectorAll('a.go,.bd h2 a').forEach(a=>{if(a.closest('.cardb').querySelector('.go').dataset.id!=='ella')a.onclick=e=>{e.preventDefault();alert('Anteprima: per ora la scheda completa esiste solo per Ella.')}});
+  document.querySelectorAll('a.go,.bd h3 a').forEach(a=>{if(a.closest('.cardb').querySelector('.go').dataset.id!=='ella')a.onclick=e=>{e.preventDefault();alert('Anteprima: per ora la scheda completa esiste solo per Ella.')}});
 }
 // calendario della ricerca: un tocco sceglie il giorno e chiude
 let CM=6; // mese mostrato (0=gen)
@@ -608,7 +608,7 @@ function qv(id){const b=D.find(x=>x.id===id);if(!b)return;
   $('qv').hidden=false;document.body.classList.add('lock2')}
 $('qvx').onclick=()=>{$('qv').hidden=true};
 $('qv').onclick=e=>{if(e.target.id==='qv')$('qv').hidden=true};
-document.addEventListener('click',e=>{const c=e.target.closest('.cardb');if(!c||e.target.closest('.add,.phc'))return;if(e.target.closest('.ph,.bd h2 a,.bd h2')){e.preventDefault();e.stopPropagation();qv(c.querySelector('[data-pick]').dataset.pick)}},true);
+document.addEventListener('click',e=>{const c=e.target.closest('.cardb');if(!c||e.target.closest('.add,.phc'))return;if(e.target.closest('.ph,.bd h3 a,.bd h3')){e.preventDefault();e.stopPropagation();qv(c.querySelector('[data-pick]').dataset.pick)}},true);
 // --- modulo laterale ---
 const PREF='ES 34,GB 44,IT 39,FR 33,DE 49,CH 41,NL 31,BE 32,AT 43,PT 351,IE 353,LU 352,MC 377,AD 376,DK 45,SE 46,NO 47,FI 358,IS 354,PL 48,CZ 420,SK 421,HU 36,RO 40,BG 359,GR 30,HR 385,SI 386,RS 381,MT 356,CY 357,EE 372,LV 371,LT 370,UA 380,RU 7,TR 90,IL 972,AE 971,SA 966,QA 974,KW 965,BH 973,OM 968,LB 961,EG 20,MA 212,TN 216,ZA 27,NG 234,KE 254,US 1,CA 1,MX 52,BR 55,AR 54,CL 56,CO 57,PE 51,UY 598,VE 58,PA 507,CR 506,DO 1,PR 1,AU 61,NZ 64,JP 81,CN 86,HK 852,SG 65,IN 91,KR 82,TH 66,ID 62,MY 60,PH 63,VN 84,KZ 7,AZ 994,GE 995,AM 374'.split(',').map(x=>x.split(' '));
 const flag=c=>String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0)));
@@ -642,6 +642,11 @@ $('fbar').onclick=()=>openF(true);$('fclose').onclick=()=>openF(false);$('fgo').
 $('m-clr').onclick=()=>$('clr').click();
 $('lm').onclick=()=>{const o=$('lm').closest('.introw').classList.toggle('open');$('lm').textContent=o?'Leer menos':'Leer más';$('lm').setAttribute('aria-expanded',o)};
 const _ds=drawSel;drawSel=function(){_ds();$('mbar').classList.toggle('has',PICK.size>0);$('m-cons').textContent=PICK.size?`Consultar (${PICK.size})`:'Consultar'};
+// Filtri arrivati dal motore della home (?fecha=&pax=&presupuesto=&astillero=&puerto=&eslora=)
+{const P=new URLSearchParams(location.search);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(P.get('fecha')||'')){S.date=P.get('fecha');try{CM=+S.date.slice(5,7)-1}catch(e){}}
+ [['pax','s-pax','pax'],['presupuesto','s-bud','bud'],['astillero','s-yard','yard'],['puerto','s-port','port'],['eslora','s-len','len']].forEach(([k,id,key])=>{const v=P.get(k);if(v&&$(id)&&[...$(id).options].some(o=>o.value===v)){$(id).value=v;S[key]=v}});
+ if(S.date){try{openCal(false)}catch(e){}}}
 render();
 </script>
 </body>

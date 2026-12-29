@@ -4,172 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Alquiler de yates en Ibiza y Formentera | Day Charter Ibiza</title>
+<title>Alquiler de Yates en Ibiza y Formentera | Day Charter Ibiza</title>
+<meta name="description" content="Empresa especializada en el alquiler de yates en Ibiza. +20 años de experiencia. La mejor selección de yates de lujo. Entre para más información.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#33373d;--mute:#6b7178;--blue:#2bb6fe;--blued:#1593d6;--line:#e2e6ea;--dark:#33373d;--orange:#ff8a1f}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#33373d;--mute:#6b7178;--blue:#2bb6fe;--blued:#1593d6;--line:#e2e6ea;--dark:#33373d;--wa:#25d366}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Roboto,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Roboto,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:300;line-height:1.15;margin:0}
 a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-button,input,select{font:inherit;font-size:16px}
+button,input,select,textarea{font:inherit;font-size:16px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .prev{background:#fff3c4;color:#3d3000;font-size:13px;text-align:center;padding:6px 12px}
+.topbar{background:#23262b;color:#dfe4ea;font-size:14px}
+.topbar .wrap{display:flex;gap:22px;justify-content:flex-end;align-items:center;min-height:38px;flex-wrap:wrap}
+.topbar a{text-decoration:none;white-space:nowrap}.topbar a:hover{color:#fff}
 header{background:var(--dark);color:#fff;position:sticky;top:0;z-index:5}
 .hd{display:flex;align-items:center;gap:22px;height:68px}
 .hd img{height:44px;width:auto;display:block}
 nav{display:flex;gap:20px;overflow-x:auto;flex:1;font-size:14px;scrollbar-width:none;text-transform:uppercase;letter-spacing:.04em}
-nav a{text-decoration:none;white-space:nowrap;padding:6px 0;color:#e9edf1}
+nav a{text-decoration:none;white-space:nowrap;padding:6px 0;color:#e9edf1}nav a:hover{color:var(--blue)}
 .lang{display:flex;border:1px solid #5b6068;border-radius:20px;overflow:hidden}
 .lang button{border:0;background:none;color:#fff;padding:6px 12px;min-height:36px}.lang button[aria-pressed=true]{background:var(--blue)}
-@media(max-width:900px){nav{display:none}.hd{justify-content:space-between}}
-
-/* testata */
-.hero{position:relative;min-height:min(78vh,720px);display:flex;align-items:flex-end;color:#fff;background:#1d2024}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:900px){nav{display:none}.hd{justify-content:space-between}.topbar .wrap{justify-content:center;gap:16px}}
+.hero{position:relative;min-height:min(80vh,740px);display:flex;align-items:flex-end;color:#fff;background:#1d2024}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c 0,#0008 45%,#0000 80%),linear-gradient(180deg,#0000 40%,#0009 100%)}
-.hero h1,.hero p{text-shadow:0 2px 12px #0008}
 .hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:28px}
-.hero h1{font-size:clamp(30px,5vw,54px);max-width:16em}
-.hero p{font-size:clamp(16px,2vw,20px);max-width:36em;margin:10px 0 22px;opacity:.95}
-
-/* motore */
+.hero h1{font-size:clamp(30px,5vw,54px);max-width:16em;text-shadow:0 2px 12px #0008}
+.hero .intro{font-size:clamp(15px,1.8vw,18px);max-width:40em;margin:10px 0 22px;opacity:.95;text-shadow:0 2px 12px #0008}
+@media(max-width:900px){.hero .wrap{padding-top:30vh}.hero::after{background:linear-gradient(180deg,#0000 0,#0000 22vh,#000c 34vh,#000d 100%)}}
 .search{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;box-shadow:0 10px 30px #0004}
-.search h2{font-size:18px;font-weight:500;color:var(--blued);margin:0 0 2px}
-.search .help{font-size:14px;color:var(--mute);margin:0 0 10px}
+.search .t{font-size:17px;font-weight:500;color:var(--blued);margin:0 0 10px}
 .row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:12px;align-items:end}
 .f label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 4px}
-.f select,.f input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 12px}
-.go{height:48px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:500;padding:0 26px;cursor:pointer;white-space:nowrap}
+.f select,.f input,.f textarea{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 12px}
+.go{height:48px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:500;padding:0 30px;cursor:pointer;white-space:nowrap}
 .go:hover{background:var(--blued)}
-.res{margin-top:10px;font-size:15px;padding:6px 10px;border-radius:8px;background:#eef8ff;transition:background .4s}
-.res b{color:var(--blued)}.res.flash{background:#ffe2c4}
-@media(max-width:900px){.row{grid-template-columns:1fr 1fr}.row .f:first-child,.row .f:nth-child(4),.go{grid-column:1/-1}
- .hero .wrap{padding-top:30vh}.hero::after{background:linear-gradient(180deg,#0000 0,#0000 22vh,#000c 34vh,#000d 100%)}}
-
-section{padding:46px 0}
-section>.wrap>h2{font-size:clamp(24px,3vw,34px);color:var(--blued);margin:0 0 6px}
-.sub{color:var(--mute);margin:0 0 22px}
-
-/* categorie */
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.cat{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#2a2e33;color:#fff;text-decoration:none}
-.cat img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.cat:hover img{transform:scale(1.04)}
-.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#000b)}
-.cat span{position:absolute;left:16px;right:16px;bottom:12px;z-index:1}
-.cat b{display:block;font-size:22px;font-weight:400}.cat small{opacity:.9}
-.cat.sin{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a2e33,#1593d6)}
-@media(max-width:900px){.cats{grid-template-columns:1fr 1fr;gap:10px}.cat b{font-size:17px}}
-
-/* destacados */
-.car{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.more{background:none;border:0;color:var(--blued);padding:8px 0 0;cursor:pointer;font-size:15px}
+.extra{display:none;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.extra.on{display:grid}
+.big{margin-top:10px;font-size:15px;padding:8px 10px;border-radius:8px;background:#fff1e3;display:none}.big.on{display:block}
+@media(max-width:900px){.row{grid-template-columns:1fr 1fr}.row .f:first-child,.row .f:nth-child(4),.go{grid-column:1/-1}.extra{grid-template-columns:1fr}}
+section{padding:52px 0}
+.sec-h{font-size:clamp(24px,3vw,34px);color:var(--blued);margin:0 0 10px}
+.sec-p{color:var(--mute);margin:0 0 24px;max-width:62em}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cat .ph{position:relative;display:block;aspect-ratio:16/10;background:linear-gradient(135deg,#2a2e33,#1593d6)}
+.cat .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cat .cnt{position:absolute;left:10px;bottom:10px;background:#000a;color:#fff;font-size:13px;padding:3px 9px;border-radius:20px}
+.cat .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat h3{font-size:19px;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.cat h3 a{text-decoration:none}.cat h3 a:hover{color:var(--blued)}
+.cat p{margin:0;color:var(--mute);font-size:15px}
+.cat .all{margin-top:auto;color:var(--blued);text-decoration:none;font-weight:500;font-size:15px}
+@media(max-width:900px){.cats{grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:560px){.cats{grid-template-columns:1fr}}
+.car-w{position:relative}
+.car{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;scrollbar-width:none}
 .boat{scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
 .boat img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.boat .bd{padding:12px 14px 14px}
-.boat h3{font-size:18px;font-weight:500}
+.boat .bd{padding:12px 14px 14px}.boat h3{font-size:18px;font-weight:500}
 .boat .ks{font-size:14px;color:var(--mute);margin:2px 0 8px}
 .boat .pr{font-size:14px;color:var(--mute)}.boat .pr b{font-size:20px;color:var(--ink)}
-@media(max-width:900px){.car{grid-auto-columns:78%}}
-
-/* punti di forza */
+.arr{position:absolute;top:38%;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;box-shadow:0 2px 10px #0003;cursor:pointer;font-size:22px;color:var(--ink)}
+.arr.l{left:-10px}.arr.r{right:-10px}
+@media(max-width:900px){.car{grid-auto-columns:80%}.arr{display:none}}
 .why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.why b{display:block;font-size:17px;font-weight:500;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:15px}
-@media(max-width:900px){.why{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.why{grid-template-columns:1fr}}
-
-/* modulo */
-.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start}
-.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form .f.w{grid-column:1/-1}.form textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.why h3{font-size:16px;font-weight:500;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px}.why p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.why{grid-template-columns:1fr 1fr}}@media(max-width:560px){.why{grid-template-columns:1fr}}
+.cta{position:relative;color:#fff;padding:60px 0;background:#1d2024}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cta::after{content:"";position:absolute;inset:0;background:#000a}
+.cta .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.3fr;gap:30px;align-items:center}
+.cta .sec-h{color:#fff}.cta .sec-p{color:#e6eaee}
+.form{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.form .w2{grid-column:span 2}.form .w3{grid-column:1/-1}
+.form textarea{height:70px;padding:10px 12px;resize:vertical}
+.form .priv{grid-column:1/-1;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
 .form .go{grid-column:1/-1}
-.wa{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:500;margin-top:12px}
-@media(max-width:900px){.contact{grid-template-columns:1fr}}
-
-footer{background:var(--dark);color:#cfd5db;padding:30px 0;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
+.wa-l{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:500}
+@media(max-width:900px){.cta .wrap{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.form .w2{grid-column:1/-1}}
+footer{background:#23262b;color:#c9d0d7;padding:44px 0 24px;font-size:14px}
+.ft{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
+footer h4{color:#fff;font-weight:500;font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em}
+footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
+.legal{border-top:1px solid #3a3f46;margin-top:28px;padding-top:16px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:13px}
+.legal a{display:inline}
+@media(max-width:900px){.ft{grid-template-columns:1fr 1fr}}
+.wa-f{position:fixed;right:18px;bottom:18px;z-index:9;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 6px 18px #0005}
+.wa-f svg{width:32px;height:32px;fill:#fff}
 </style>
 </head>
 <body>
 <div class="prev">Sitio de prueba de Day Charter Ibiza · datos reales del archivo · no indexado</div>
+<div class="topbar"><div class="wrap">
+  <a href="tel:+34633623795">☎ +34 633 623 795</a>
+  <a href="mailto:info@daycharteribiza.com">✉ info@daycharteribiza.com</a>
+</div></div>
 <header><div class="wrap hd">
-  <img src="../yates-a-motor/logo.webp" alt="Day Charter Ibiza" width="132" height="44">
+  <a href="./"><img src="../yates-a-motor/logo.webp" alt="Day Charter Ibiza" width="132" height="44"></a>
   <nav aria-label="Categorías" id="nav"></nav>
   <div class="lang" role="group" aria-label="Idioma"><button aria-pressed="true">ES</button><button aria-pressed="false">EN</button></div>
 </div></header>
 
 <div class="hero">
-  <img id="heroimg" alt="Yate de lujo navegando en Ibiza" fetchpriority="high">
+  <img id="heroimg" alt="Yate de lujo navegando entre Ibiza y Formentera" fetchpriority="high">
   <div class="wrap">
     <h1>Alquiler de yates en Ibiza y Formentera</h1>
-    <p>Tu despacho privado para el mar: elegimos contigo el barco adecuado, con precios exactos de cada día y disponibilidad real cuando el armador la publica.</p>
-    <form class="search" id="search" role="search" aria-labelledby="s-t">
-      <h2 id="s-t">Encuentra tu yate</h2>
-      <p class="help">Elige lo que sepas: la lista de barcos se ajusta sola.</p>
+    <p class="intro">Aquí encontrará las mejores opciones para el alquiler de yates en Ibiza y Formentera. Day Charter Ibiza le ofrece una amplia gama de exclusivos yates a motor, veleros y catamaranes, cuidadosamente seleccionados para ofrecerle el mejor servicio y una experiencia inolvidable.</p>
+    <form class="search" id="search" role="search" aria-label="Buscar barco">
+      <div class="t">Busca tu barco</div>
       <div class="row">
-        <div class="f"><label for="s-cat">Tipo de barco</label><select id="s-cat"><option value="">Todos</option></select></div>
+        <div class="f"><label for="s-cat">Tipo de barco</label><select id="s-cat"><option value="">Todos los tipos</option></select></div>
         <div class="f"><label for="s-date">Fecha</label><input id="s-date" type="date" min="2027-04-01" max="2027-10-31"></div>
         <div class="f"><label for="s-pax">Personas</label><select id="s-pax"><option value="">Cualquiera</option></select></div>
         <div class="f"><label for="s-bud">Presupuesto/día</label><select id="s-bud"><option value="">Cualquiera</option></select></div>
-        <button class="go" type="submit">Ver yates</button>
+        <button class="go" type="submit">Buscar</button>
       </div>
-      <div class="res" id="res" aria-live="polite"></div>
+      <button class="more" type="button" id="more" aria-expanded="false">+ Más filtros</button>
+      <div class="extra" id="extra">
+        <div class="f"><label for="s-yard">Astillero</label><select id="s-yard"><option value="">Todos</option></select></div>
+        <div class="f"><label for="s-port">Puerto base</label><select id="s-port"><option value="">Todos</option></select></div>
+        <div class="f"><label for="s-len">Eslora</label><select id="s-len"><option value="">Cualquiera</option><option value="0-18">Hasta 18 m</option><option value="18-24">18–24 m</option><option value="24-99">Más de 24 m</option></select></div>
+      </div>
+      <div class="big" id="big">Para más de 12 personas organizamos <b>dos barcos en tándem</b>: escríbenos más abajo y te preparamos la propuesta.</div>
     </form>
   </div>
 </div>
 
 <section><div class="wrap">
-  <h2>Elige tu tipo de barco</h2><p class="sub">Seis colecciones, una sola forma de trabajar: precios exactos y respuesta personal.</p>
+  <h2 class="sec-h">La mejor selección de yates, veleros y catamaranes de Ibiza y Formentera</h2>
+  <p class="sec-p">Day Charter Ibiza se enorgullece de presentar su exclusiva selección de yates, megayates, catamaranes, goletas y veleros de alquiler en Ibiza y Formentera. Aguas cristalinas, playas blancas de aire caribeño y pequeñas calas enmarcadas por altos acantilados boscosos son el escenario de una zona de navegación perfecta, donde encontrará un maridaje único entre naturaleza, gastronomía y ocio exclusivo.</p>
   <div class="cats" id="cats"></div>
 </div></section>
 
 <section style="background:#fff"><div class="wrap">
-  <h2>Destacados</h2><p class="sub">Los barcos que recomendamos esta temporada.</p>
-  <div class="car" id="car"></div>
+  <h2 class="sec-h">Destacados</h2>
+  <p class="sec-p">Los barcos que recomendamos esta temporada.</p>
+  <div class="car-w"><button class="arr l" id="al" aria-label="Anteriores">‹</button><div class="car" id="car"></div><button class="arr r" id="ar" aria-label="Siguientes">›</button></div>
 </div></section>
 
 <section><div class="wrap">
-  <h2>Por qué Day Charter Ibiza</h2><p class="sub">Más de veinte años organizando días en el mar en Ibiza y Formentera.</p>
+  <h2 class="sec-h">¿Por qué Day Charter Ibiza es la mejor elección?</h2>
   <div class="why">
-    <div><b>Precio exacto de cada día</b><p>Sin «desde» que luego cambia: ves el precio real de la fecha que eliges, IVA incluido.</p></div>
-    <div><b>Disponibilidad real</b><p>En los barcos con calendario online ves los días libres antes de preguntar.</p></div>
-    <div><b>Una sola persona</b><p>Te atiende quien conoce los barcos y a sus capitanes, de la primera pregunta al desembarque.</p></div>
-    <div><b>Respuesta rápida</b><p>Hasta tres barcos en una sola consulta; te respondemos con una propuesta clara.</p></div>
+    <div><h3>Experiencia y fiabilidad</h3><p>Con 20 años de experiencia en la industria náutica internacional y 10 años con base en Ibiza, Day Charter Ibiza puede ofrecerle un conocimiento profundo y directo del mercado, de los barcos y la zona de navegación para darle un servicio superior desde la reserva hasta la finalización del charter.</p></div>
+    <div><h3>Tecnología dedicada</h3><p>Hemos creado y desarrollado un potente motor de búsqueda integrado que le permite encontrar la mejor opción para el alquiler de yates en Ibiza y Formentera. Le ofrecemos una cuidadosa selección de los mejores barcos de charter disponibles en Baleares.</p></div>
+    <div><h3>Asistencia personalizada</h3><p>Diseñamos las mejores experiencias de charter según sus deseos y personalizamos su viaje con todo tipo de servicios a bordo. Cuidamos cada detalle con profesionalidad y amabilidad para garantizarle una estancia sin preocupaciones.</p></div>
+    <div><h3>Precios y disponibilidad reales</h3><p>Vea el precio exacto del día que elige, IVA incluido, y en los barcos con calendario online los días libres antes de preguntar. Puede consultar hasta tres barcos en una sola solicitud.</p></div>
   </div>
 </div></section>
 
-<section style="background:#fff"><div class="wrap contact">
-  <div><h2 style="font-size:clamp(24px,3vw,34px);color:var(--blued)">¿Te ayudamos a elegir?</h2>
-    <p class="sub" style="margin-top:6px">Cuéntanos fecha, personas y qué te gustaría hacer. Te proponemos los barcos adecuados.</p>
-    <a class="wa" href="#" onclick="return false">WhatsApp</a></div>
-  <form class="form" onsubmit="event.preventDefault();alert('Sitio de prueba: el envío se conectará al registro de solicitudes.')">
-    <div class="f w"><label for="c-n">Nombre</label><input id="c-n" autocomplete="name" required></div>
-    <div class="f"><label for="c-e">Email</label><input id="c-e" type="email" autocomplete="email" required></div>
-    <div class="f"><label for="c-t">Teléfono</label><input id="c-t" type="tel" autocomplete="tel"></div>
-    <div class="f"><label for="c-d">Fecha</label><input id="c-d" type="date"></div>
-    <div class="f"><label for="c-p">Personas</label><input id="c-p" type="number" min="1" max="40"></div>
-    <div class="f w"><label for="c-m">Mensaje</label><textarea id="c-m" placeholder="¿Más de un día? Indícalo aquí"></textarea></div>
-    <button class="go" type="submit">Enviar consulta</button>
-  </form>
-</div></section>
+<!-- OPINIONES: sezione predisposta. Si mostra quando Marco fornisce le recensioni reali (TripAdvisor, Google) con il link alla fonte. -->
 
-<footer><div class="wrap"><span>Day Charter Ibiza SL · Ibiza</span><span>Aviso legal · Privacidad · Cookies</span></div></footer>
+<div class="cta">
+  <img id="ctaimg" alt="" loading="lazy">
+  <div class="wrap">
+    <div>
+      <h2 class="sec-h">¿Buscamos el mejor yate en Ibiza para ti?</h2>
+      <p class="sec-p">Cuéntanos fecha, personas y qué te gustaría hacer: te proponemos los barcos adecuados.</p>
+      <a class="wa-l" href="https://wa.me/34633623795" target="_blank" rel="noopener">WhatsApp +34 633 623 795</a>
+    </div>
+    <form class="form" onsubmit="event.preventDefault();alert('Sitio de prueba: el envío se conectará al registro de solicitudes.')">
+      <div class="f w2"><label for="c-n">Nombre</label><input id="c-n" autocomplete="name" required></div>
+      <div class="f"><label for="c-p">Personas</label><input id="c-p" type="number" min="1" max="150"></div>
+      <div class="f w2"><label for="c-e">Email</label><input id="c-e" type="email" autocomplete="email" required></div>
+      <div class="f"><label for="c-d">Fecha</label><input id="c-d" type="date"></div>
+      <div class="f w3"><label for="c-t">Teléfono</label><input id="c-t" type="tel" autocomplete="tel" placeholder="+34 …"></div>
+      <div class="f w3"><label for="c-m">Mensaje</label><textarea id="c-m" placeholder="¿Más de un día? Indícalo aquí"></textarea></div>
+      <label class="priv"><input type="checkbox" required> Acepto la política de privacidad</label>
+      <button class="go" type="submit">Enviar consulta</button>
+    </form>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <div class="ft">
+    <div><img src="../yates-a-motor/logo.webp" alt="Day Charter Ibiza" width="132" height="44" style="height:44px;width:auto"><p>Alquiler de yates, veleros y catamaranes en Ibiza y Formentera desde hace más de 20 años.</p></div>
+    <div><h4>Alquiler</h4><div id="fcat"></div></div>
+    <div><h4>Contacto</h4><a href="tel:+34633623795">+34 633 623 795</a><a href="mailto:info@daycharteribiza.com">info@daycharteribiza.com</a><a href="https://wa.me/34633623795" target="_blank" rel="noopener">WhatsApp</a></div>
+    <div><h4>Day Charter Ibiza</h4><a href="#">Quiénes somos</a><a href="#">Blog</a><a href="#">Preguntas frecuentes</a></div>
+  </div>
+  <div class="legal"><span>© Day Charter Ibiza SL</span><span><a href="#">Aviso legal</a> · <a href="#">Privacidad</a> · <a href="#">Cookies</a></span></div>
+</div></footer>
+
+<a class="wa-f" href="https://wa.me/34633623795" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2l-1 1.2c-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.6 5.6 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></a>
 
 <script type="module">
 const SB='https://rwclbavfvmsnombfqgfe.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ3Y2xiYXZmdm1zbm9tYmZxZ2ZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTI1MDEsImV4cCI6MjExMjI4ODUwMX0.jxqLueePBlnYtzCJJ4lXeT_pu4lv9vMTBbGYscfpDmg';
 const q=async t=>(await fetch(SB+'/rest/v1/'+t,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})).json();
 const IVA=1.21, fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'), $=id=>document.getElementById(id);
-// Categorie decise il 15/12 (indirizzi del sito attuale). Per ora le barche hanno solo il «tipo»:
-// le categorie multiple arrivano con il passaggio di pubblicazione.
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS=[
- {c:'megayates',n:'Megayates',url:'/alquiler/megayates/',t:['megayate']},
- {c:'yates',n:'Yates a motor',url:'../yates-a-motor/',t:['yate_motor','megayate']},
- {c:'open',n:'Open / day cruiser',url:'/alquiler/open/',t:['open','lancha']},
- {c:'cat',n:'Catamaranes',url:'/alquiler/catamaranes/',t:['catamarano','catamaran']},
- {c:'vela',n:'Veleros',url:'/alquiler/veleros/',t:['vela','velero','goleta']},
- {c:'eventos',n:'Grupos y eventos',url:'/alquiler/eventos/',t:[],ev:true}];
+ {c:'megayates',n:'Alquiler megayates',url:'/alquiler/megayates/',t:['megayate'],p:'Los yates de gran eslora más exclusivos y lujosos disponibles para el alquiler en Ibiza y Formentera. Disfrute de una experiencia única mientras es mimado por una tripulación profesional a bordo de yates magníficamente equipados.'},
+ {c:'yates',n:'Alquiler yates a motor',url:'../yates-a-motor/',t:['yate_motor','megayate'],p:'Alquilar un yate a motor en Ibiza es la forma más popular de pasar un maravilloso día en el mar en las aguas cristalinas entre Ibiza y Formentera, disfrutando del sol, los deportes acuáticos y los mejores restaurantes y clubes de playa.'},
+ {c:'open',n:'Alquiler open y day cruiser',url:'/alquiler/open/',t:['open','lancha'],p:'Barcos ágiles y abiertos al sol, perfectos para un día de calas entre Ibiza y Formentera: rápidos en la travesía, cómodos para bañarse y con todo lo necesario a bordo. [Texto nuevo: pendiente de revisión]'},
+ {c:'cat',n:'Alquiler catamaranes',url:'/alquiler/catamaranes/',t:['catamarano','catamaran'],p:'Alquilar un catamarán en Ibiza es la mejor opción para navegar y descubrir los rincones escondidos de Ibiza y Formentera con gran comodidad y sin renunciar a la emoción de la navegación. Disponibles para alquileres semanales o diarios.'},
+ {c:'vela',n:'Alquiler veleros y goletas',url:'/alquiler/veleros/',t:['vela','velero','goleta'],p:'Alquilar un velero en Ibiza para navegar por las aguas cristalinas de Ibiza y Formentera es, sin duda, la mejor manera de disfrutar del contacto puro con la naturaleza y de una sensación de libertad inolvidable. Disponible con o sin tripulación.'},
+ {c:'eventos',n:'Grupos y eventos',url:'/alquiler/eventos/',t:[],ev:true,p:'Podemos organizar cualquier tipo de evento para grupos de hasta 150 personas a bordo de yates y catamaranes especialmente seleccionados. Bodas, eventos corporativos, fiestas privadas, eventos deportivos…: la magia de Ibiza y Formentera hará de tu evento algo inolvidable.'}];
 const [rb,rp,rf]=await Promise.all([
  q('sito_barca?select=id,nome,cantiere,modello,tipo_codice,eventi,lunghezza_m,persone_giorno,porto,in_evidenza,ordine'),
  q('sito_prezzo?select=barca_id,prezzo,dal,al,iva_inclusa,iva_pct'),
@@ -181,36 +214,41 @@ const B=rb.map(b=>({...b,
  .filter(b=>b.prezzi.length&&b.foto.length);
 const inCat=(b,c)=>c.ev?b.eventi:c.t.includes(b.tipo_codice);
 const minP=b=>Math.min(...b.prezzi.map(p=>p[0]));
-const dayP=(b,d)=>{const r=b.prezzi.find(p=>d>=p[1]&&d<=p[2]);return r?r[0]:null};
+const corto=n=>n.replace(/^Alquiler /,'').replace(/^./,x=>x.toUpperCase());
+const bySize=[...B].sort((a,b)=>b.lunghezza_m-a.lunghezza_m);
+if(bySize[0])$('heroimg').src=bySize[0].foto[0];
+if(bySize[1])$('ctaimg').src=bySize[1].foto[1]||bySize[1].foto[0];
+$('nav').innerHTML=CATS.map(c=>`<a href="${c.url}">${corto(c.n)}</a>`).join('');
+$('fcat').innerHTML=CATS.map(c=>`<a href="${c.url}">${corto(c.n)}</a>`).join('');
 
-// testata: la barca più grande come immagine (Marco fornirà foto/video definitivi)
-const big=[...B].sort((a,b)=>b.lunghezza_m-a.lunghezza_m)[0]; if(big){$('heroimg').src=big.foto[0]}
-$('nav').innerHTML=CATS.map(c=>`<a href="${c.url}">${c.n}</a>`).join('');
-
-// motore
-CATS.forEach(c=>$('s-cat').insertAdjacentHTML('beforeend',`<option value="${c.c}">${c.n}</option>`));
+// Motore: nessun contatore nella home; «Buscar» apre i risultati (pagina della categoria scelta, altrimenti tutte le barche)
+CATS.forEach(c=>$('s-cat').insertAdjacentHTML('beforeend',`<option value="${c.c}">${corto(c.n)}</option>`));
 for(let i=1;i<=12;i++)$('s-pax').insertAdjacentHTML('beforeend',`<option value="${i}">${i} ${i>1?'personas':'persona'}</option>`);
-$('s-pax').insertAdjacentHTML('beforeend','<option value="99">Más de 12 personas</option>');
+$('s-pax').insertAdjacentHTML('beforeend','<option value="99">Más de 12</option>');
 {const mx=Math.max(...B.flatMap(b=>b.prezzi.map(p=>p[0])));for(const v of [3000,4000,5000,6000,8000,10000,12500,15000,20000,25000,30000]){$('s-bud').insertAdjacentHTML('beforeend',`<option value="${v}">hasta ${fmt(v)} €</option>`);if(v>=mx)break}}
-function upd(){
-  const c=CATS.find(x=>x.c===$('s-cat').value), d=$('s-date').value, pax=+$('s-pax').value||0, bud=+$('s-bud').value||0;
-  if(pax===99){$('res').innerHTML='Para más de 12 personas organizamos <b>dos barcos en tándem</b>: escríbenos abajo.';return}
-  const L=B.filter(b=>(!c||inCat(b,c))&&(!pax||b.persone_giorno>=pax)&&(!bud||(d?(dayP(b,d)??1e9):minP(b))<=bud)&&(!d||dayP(b,d)!=null));
-  $('res').innerHTML=`<b>${L.length} ${L.length===1?'yate':'yates'}</b> ${L.length?'para tu búsqueda':'— prueba a cambiar algún filtro'}`;
-  $('res').classList.remove('flash');void $('res').offsetWidth;$('res').classList.add('flash');
-}
-['s-cat','s-date','s-pax','s-bud'].forEach(i=>$(i).addEventListener('change',upd));upd();
-$('search').addEventListener('submit',e=>{e.preventDefault();location.href='../yates-a-motor/'});
+[...new Set(B.map(b=>b.cantiere).filter(Boolean))].sort().forEach(v=>$('s-yard').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));
+[...new Set(B.map(b=>b.porto).filter(Boolean))].sort().forEach(v=>$('s-port').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));
+$('more').onclick=()=>{const on=$('extra').classList.toggle('on');$('more').setAttribute('aria-expanded',on);$('more').textContent=on?'− Menos filtros':'+ Más filtros'};
+$('s-pax').onchange=()=>$('big').classList.toggle('on',$('s-pax').value==='99');
+$('search').addEventListener('submit',e=>{e.preventDefault();
+  if($('s-pax').value==='99'){document.querySelector('.cta').scrollIntoView({behavior:'smooth'});return}
+  const p=new URLSearchParams();[['fecha','s-date'],['pax','s-pax'],['presupuesto','s-bud'],['astillero','s-yard'],['puerto','s-port'],['eslora','s-len']].forEach(([k,id])=>{if($(id).value)p.set(k,$(id).value)});
+  const c=$('s-cat').value; const dest=c==='yates'?'../yates-a-motor/':'../buscar/'; if(c&&c!=='yates')p.set('tipo',c);
+  location.href=dest+(p.toString()?'?'+p:'');
+});
 
-// categorie con conteggio
 $('cats').innerHTML=CATS.map(c=>{const L=B.filter(b=>inCat(b,c));const f=L[0]?.foto[1]||L[0]?.foto[0];
-  return `<a class="cat${f?'':' sin'}" href="${c.url}">${f?`<img src="${f}" alt="" loading="lazy">`:''}<span><b>${c.n}</b><small>${L.length?`${L.length} ${L.length>1?'barcos':'barco'} · desde ${fmt(Math.min(...L.map(minP)))} €/día`:'Próximamente'}</small></span></a>`}).join('');
+  return `<article class="cat"><a class="ph" href="${c.url}" tabindex="-1" aria-hidden="true">${f?`<img src="${f}" alt="" loading="lazy">`:''}<span class="cnt">${L.length?`${L.length} ${L.length>1?'barcos':'barco'} · desde ${fmt(Math.min(...L.map(minP)))} €/día`:'Próximamente'}</span></a>
+  <div class="bd"><h3><a href="${c.url}">${c.n}</a></h3><p>${c.p}</p><a class="all" href="${c.url}">Ver todos ›</a></div></article>`}).join('');
 
-// Destacados: in_evidenza scelto da Marco; finché non c'è, i 6 più grandi
-const D=(B.some(b=>b.in_evidenza)?B.filter(b=>b.in_evidenza).sort((a,b)=>(a.ordine??99)-(b.ordine??99)):[...B].sort((a,b)=>b.lunghezza_m-a.lunghezza_m)).slice(0,6);
-$('car').innerHTML=D.map(b=>`<a class="boat" href="../yates-a-motor/"><img src="${b.foto[0]}" alt="${b.cantiere} ${b.modello} ${b.nome}" loading="lazy">
-  <div class="bd"><h3>${b.cantiere} ${b.modello} “${b.nome}”</h3><div class="ks">${b.porto} · ${String(b.lunghezza_m).replace('.',',')} m · ${b.persone_giorno} pax</div>
+const D=(B.some(b=>b.in_evidenza)?B.filter(b=>b.in_evidenza).sort((a,b)=>(a.ordine??99)-(b.ordine??99)):bySize).slice(0,9);
+$('car').innerHTML=D.map(b=>`<a class="boat" href="../yates-a-motor/"><img src="${b.foto[0]}" alt="${esc(b.cantiere+' '+b.modello+' '+b.nome)}" loading="lazy">
+  <div class="bd"><h3>${esc(b.cantiere)} ${esc(b.modello)} “${esc(b.nome)}”</h3><div class="ks">${esc(b.porto)} · ${String(b.lunghezza_m).replace('.',',')} m · ${b.persone_giorno} pax</div>
   <div class="pr">Desde <b>${fmt(minP(b))} €</b> /día IVA incl.</div></div></a>`).join('');
+const car=$('car'), step=()=>car.querySelector('.boat').offsetWidth+16;
+$('al').onclick=()=>car.scrollBy({left:-step()});$('ar').onclick=()=>car.scrollBy({left:step()});
+let pausa=false;car.addEventListener('mouseenter',()=>pausa=true);car.addEventListener('mouseleave',()=>pausa=false);car.addEventListener('touchstart',()=>pausa=true,{passive:true});
+setInterval(()=>{if(pausa||document.hidden)return;if(car.scrollLeft+car.clientWidth>=car.scrollWidth-5)car.scrollTo({left:0});else car.scrollBy({left:step()})},4500);
 </script>
 </body>
 </html>
