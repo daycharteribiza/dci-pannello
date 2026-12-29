@@ -44,6 +44,8 @@ nav a{text-decoration:none;white-space:nowrap;padding:6px 0;color:#e9edf1}nav a:
 .f select,.f input,.f textarea{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 12px}
 .go{height:48px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:500;padding:0 30px;cursor:pointer;white-space:nowrap}
 .go:hover{background:var(--blued)}
+.gom{display:none;width:100%;margin-top:10px}
+@media(max-width:900px){.row .go{display:none}.gom{display:block}}
 .more{background:none;border:0;color:var(--blued);padding:8px 0 0;cursor:pointer;font-size:15px}
 .extra{display:none;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.extra.on{display:grid}
 .big{margin-top:10px;font-size:15px;padding:8px 10px;border-radius:8px;background:#fff1e3;display:none}.big.on{display:block}
@@ -135,6 +137,7 @@ footer a{text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#
         <div class="f"><label for="s-port">Puerto base</label><select id="s-port"><option value="">Todos</option></select></div>
         <div class="f"><label for="s-len">Eslora</label><select id="s-len"><option value="">Cualquiera</option><option value="0-18">Hasta 18 m</option><option value="18-24">18–24 m</option><option value="24-99">Más de 24 m</option></select></div>
       </div>
+      <button class="go gom" type="submit">Buscar</button>
       <div class="big" id="big">Para más de 12 personas organizamos <b>dos barcos en tándem</b>: escríbenos más abajo y te preparamos la propuesta.</div>
     </form>
   </div>
@@ -207,7 +210,7 @@ const CATS=[
  {c:'yates',n:'Alquiler yates a motor',url:'../yates-a-motor/',t:['yate_motor','megayate'],p:'Alquilar un yate a motor en Ibiza es la forma más popular de pasar un maravilloso día en el mar en las aguas cristalinas entre Ibiza y Formentera, disfrutando del sol, los deportes acuáticos y los mejores restaurantes y clubes de playa.'},
  {c:'open',n:'Alquiler open y day cruiser',url:'/alquiler/open/',t:['open','lancha'],p:'Barcos ágiles y abiertos al sol, perfectos para un día de calas entre Ibiza y Formentera: rápidos en la travesía, cómodos para bañarse y con todo lo necesario a bordo. [Texto nuevo: pendiente de revisión]'},
  {c:'cat',n:'Alquiler catamaranes',url:'/alquiler/catamaranes/',t:['catamarano','catamaran'],p:'Alquilar un catamarán en Ibiza es la mejor opción para navegar y descubrir los rincones escondidos de Ibiza y Formentera con gran comodidad y sin renunciar a la emoción de la navegación. Disponibles para alquileres semanales o diarios.'},
- {c:'vela',n:'Alquiler veleros y goletas',url:'/alquiler/veleros/',t:['vela','velero','goleta'],p:'Alquilar un velero en Ibiza para navegar por las aguas cristalinas de Ibiza y Formentera es, sin duda, la mejor manera de disfrutar del contacto puro con la naturaleza y de una sensación de libertad inolvidable. Disponible con o sin tripulación.'},
+ {c:'vela',n:'Alquiler veleros',url:'/alquiler/veleros/',t:['vela','velero','goleta'],p:'Alquilar un velero en Ibiza para navegar por las aguas cristalinas de Ibiza y Formentera es, sin duda, la mejor manera de disfrutar del contacto puro con la naturaleza y de una sensación de libertad inolvidable. Disponible con o sin tripulación.'},
  {c:'eventos',n:'Grupos y eventos',url:'/alquiler/eventos/',t:[],ev:true,p:'Podemos organizar cualquier tipo de evento para grupos de hasta 150 personas a bordo de yates y catamaranes especialmente seleccionados. Bodas, eventos corporativos, fiestas privadas, eventos deportivos…: la magia de Ibiza y Formentera hará de tu evento algo inolvidable.'}];
 const [rb,rp,rf]=await Promise.all([
  q('sito_barca?select=id,nome,cantiere,modello,tipo_codice,eventi,lunghezza_m,persone_giorno,porto,in_evidenza,ordine'),
@@ -255,8 +258,8 @@ $('car').innerHTML=D.map(b=>`<a class="boat" href="../yates-a-motor/"><img src="
   <div class="pr">Desde <b>${fmt(minP(b))} €</b> /día IVA incl.</div></div></a>`).join('');
 const car=$('car'), step=()=>car.querySelector('.boat').offsetWidth+16;
 $('al').onclick=()=>car.scrollBy({left:-step()});$('ar').onclick=()=>car.scrollBy({left:step()});
-let pausa=false;car.addEventListener('mouseenter',()=>pausa=true);car.addEventListener('mouseleave',()=>pausa=false);car.addEventListener('touchstart',()=>pausa=true,{passive:true});
-setInterval(()=>{if(pausa||document.hidden)return;if(car.scrollLeft+car.clientWidth>=car.scrollWidth-5)car.scrollTo({left:0});else car.scrollBy({left:step()})},4500);
+let pausa=false;car.addEventListener('mouseenter',()=>pausa=true);car.addEventListener('mouseleave',()=>pausa=false);let tt;car.addEventListener('touchstart',()=>{pausa=true;clearTimeout(tt);tt=setTimeout(()=>pausa=false,8000)},{passive:true});
+setInterval(()=>{if(pausa||document.hidden)return;if(car.scrollLeft+car.clientWidth>=car.scrollWidth-5)car.scrollTo({left:0});else car.scrollBy({left:step()})},4000);
 </script>
 </body>
 </html>
