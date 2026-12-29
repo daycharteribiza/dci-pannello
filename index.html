@@ -175,8 +175,45 @@ const ricarica=(fn)=>{const y=scrollY;return fn().then(()=>scrollTo(0,y))};
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error){$('lerr').textContent='Accesso non riuscito: '+error.message;return}start()});
 $('zoom').onclick=()=>$('zoom').style.display='none';
 
+
+// Codice di sicurezza (secondo fattore TOTP), 29/12/2026: dopo la password serve il codice dell'app sul telefono.
+async function mfaGate(){
+  const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal&&aal.currentLevel==='aal2')return true;
+  const {data:fl,error:fe}=await sb.auth.mfa.listFactors();if(fe)throw fe;
+  const ver=(fl.totp||[]).find(f=>f.status==='verified');
+  const box=$('login');box.style.display='';
+  const chiedi=(titolo,html)=>new Promise(res=>{
+    box.innerHTML=`<h2 style="margin:0 0 6px">${titolo}</h2>${html}
+      <form id="mf" style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+      <label class="f">Codice di 6 cifre<input id="mc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+      <button class="btn pri" type="submit">Conferma</button></form><p class="small" id="merr" style="color:var(--red)"></p>
+      <p class="small"><a href="#" id="mesci">Esci</a></p>`;
+    $('mesci').onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.reload()};
+    $('mc').focus();
+    $('mf').onsubmit=e=>{e.preventDefault();res($('mc').value.trim())};
+  });
+  let fid;
+  if(ver){fid=ver.id}
+  else{
+    for(const f of (fl.all||[]).filter(f=>f.factor_type==='totp'&&f.status!=='verified'))await sb.auth.mfa.unenroll({factorId:f.id});
+    const {data:en,error:ee}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Telefono di Marco'});if(ee)throw ee;
+    fid=en.id;
+    var html=`<p class="small" style="margin:0 0 10px">Attivazione del codice di sicurezza (una volta sola).<br>1. Apri sul telefono l'app <b>Google Authenticator</b> e tocca <b>+</b> → <b>Scansiona un codice QR</b>.<br>2. Inquadra questo codice.<br>3. Scrivi qui sotto le 6 cifre che compaiono nell'app.</p>
+      <img src="${en.totp.qr_code}" alt="Codice QR" style="width:200px;height:200px;background:#fff;padding:8px;border-radius:8px">
+      <p class="small">Se non puoi inquadrare, inserisci a mano questa chiave: <code style="user-select:all">${en.totp.secret}</code></p>`;
+  }
+  for(let i=0;i<5;i++){
+    const code=await chiedi(ver?'Codice di sicurezza':'Attiva il codice di sicurezza',ver?'<p class="small" style="margin:0">Apri Google Authenticator e scrivi le 6 cifre di «Gestionale DCI».</p>':html);
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fid,code});
+    if(!error){box.style.display='none';return true}
+    setTimeout(()=>{const m=$('merr');if(m)m.textContent='Codice non valido o scaduto: riprova con quello nuovo.'},0);
+  }
+  await sb.auth.signOut();location.reload();return false;
+}
 async function start(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;U=user;
+  try{if(!(await mfaGate()))return}catch(e){$('login').style.display='';$('lerr')&&($('lerr').textContent='Codice di sicurezza: '+e.message);return}
   try{
     const [g,t,s,p,c,m,a,u,ce,vc,dz]=await Promise.all([q(sb.from('gestore').select('id,codice,nome').order('nome')),q(sb.from('tipo_barca').select('*').order('ordine')),q(sb.from('stile_barca').select('*').order('ordine')),q(sb.from('porto').select('id,nome').order('nome')),q(sb.from('cantiere').select('id,nome').order('nome')),q(sb.from('marina').select('id,nome,porto_id').order('nome')),q(sb.from('area_navigazione').select('*').order('id')),q(sb.from('uso_barca').select('*')),q(sb.from('categoria_extra').select('*').order('ordine')),q(sb.from('voce_catalogo').select('*').order('ordine')),q(sb.from('dotazione').select('*').order('ordine'))]);
     L={gestori:g,tipi:t,stili:s,porti:p,cantieri:c,marine:m,aree:a,usi:u,catex:ce,voci:vc.filter(v=>v.attiva!==false),dotazioni:dz.filter(d=>d.categoria!=='giochi_acqua'||d.codice==='tender')};
